@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotes - Bulltech MSP Quote System</title>
+    <meta name="description" content="Manage and view all MSP quotes">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+</head>
+<body data-page="quotes">
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="quotes.html" class="logo">Bulltech</a>
+                
+                <nav class="nav">
+                    <a href="quotes.html" class="nav-link">Dashboard</a>
+                    <a href="#" class="nav-link">Nuovo Preventivo</a>
+                    <a href="/quotes.html" class="nav-link active">Preventivi</a>
+                    <a href="/admin.html" class="nav-link">Admin</a>
+                </nav>
+
+                <div class="user-menu">
+                    <button class="user-menu-toggle">
+                        <span data-user-name>User</span>
+                        <span style="margin-left: 0.5rem;">▼</span>
+                    </button>
+                    <div class="user-menu-dropdown">
+                        <a href="#" class="user-menu-item">Profilo</a>
+                        <a href="#" class="user-menu-item">Impostazioni</a>
+                        <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid var(--border-color);">
+                        <a href="#" class="user-menu-item" onclick="BulltechApp.auth.logout()">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="d-flex justify-between align-center mb-4">
+                <div>
+                    <h1>Gestione Preventivi</h1>
+                    <p class="mb-0">Visualizza, gestisci e traccia tutti i tuoi preventivi servizi MSP</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button id="exportQuotes" class="btn btn-outline">Esporta</button>
+                    <a href="#" class="btn btn-primary">Nuovo Preventivo</a>
+                </div>
+            </div>
+
+            <!-- Filters and Search -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <div class="form-group mb-0">
+                                <label for="searchQuotes" class="form-label">Ricerca Full-Text</label>
+                                <input type="text" id="searchQuotes" class="form-input" placeholder="Cerca in cliente, contratto, note...">
+                            </div>
+                        </div>
+                        <div class="col-6 d-flex align-center">
+                            <button id="clearFilters" class="btn btn-outline-secondary">Cancella Filtri</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-3">
+                            <div class="form-group mb-0">
+                                <label for="statusFilter" class="form-label">Stato</label>
+                                <select id="statusFilter" class="form-select">
+                                    <option value="">Tutti gli Stati</option>
+                                    <option value="draft">Bozza</option>
+                                    <option value="pending">In Attesa</option>
+                                    <option value="approved">Approvato</option>
+                                    <option value="rejected">Rifiutato</option>
+                                    <option value="expired">Scaduto</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="form-group mb-0">
+                                <label for="contractFilter" class="form-label">Tipo Contratto MSP</label>
+                                <select id="contractFilter" class="form-select">
+                                    <option value="">Tutti i Contratti</option>
+                                    <option value="Basic MSP">Basic MSP</option>
+                                    <option value="Professional MSP">Professional MSP</option>
+                                    <option value="Enterprise MSP">Enterprise MSP</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="form-group mb-0">
+                                <label for="dateRange" class="form-label">Intervallo Date Creazione</label>
+                                <select id="dateRange" class="form-select">
+                                    <option value="">Tutto il Periodo</option>
+                                    <option value="today">Oggi</option>
+                                    <option value="week">Questa Settimana</option>
+                                    <option value="month">Questo Mese</option>
+                                    <option value="quarter">Questo Trimestre</option>
+                                    <option value="year">Questo Anno</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="form-group mb-0">
+                                <label for="sortBy" class="form-label">Ordina Per</label>
+                                <select id="sortBy" class="form-select">
+                                    <option value="date_desc">Data (Più Recenti)</option>
+                                    <option value="date_asc">Data (Più Vecchi)</option>
+                                    <option value="amount_desc">Importo (Alto-Basso)</option>
+                                    <option value="amount_asc">Importo (Basso-Alto)</option>
+                                    <option value="client_asc">Nome Cliente (A-Z)</option>
+                                    <option value="contract_asc">Contratto (A-Z)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Analytics Dashboard -->
+            <div class="analytics-dashboard mb-4">
+                <div class="row">
+                    <div class="col-8">
+                        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalQuotesCount">--</div>
+                                <div class="stat-label">Preventivi Totali</div>
+                                <div class="stat-trend" id="totalTrend">+0% vs mese scorso</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="pendingQuotesCount">--</div>
+                                <div class="stat-label">In Attesa</div>
+                                <div class="stat-trend" id="pendingTrend">+0% vs mese scorso</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="approvedQuotesCount">--</div>
+                                <div class="stat-label">Approvati</div>
+                                <div class="stat-trend" id="approvedTrend">+0% vs mese scorso</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalQuoteValue">--</div>
+                                <div class="stat-label">Valore Totale</div>
+                                <div class="stat-trend" id="valueTrend">+0% vs mese scorso</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="conversionRate">--</div>
+                                <div class="stat-label">Tasso di Conversione</div>
+                                <div class="stat-trend" id="conversionTrend">+0% vs mese scorso</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="averageValue">--</div>
+                                <div class="stat-label">Valore Medio</div>
+                                <div class="stat-trend" id="averageTrend">+0% vs mese scorso</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="card-title">Trend Mensile</h4>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="monthlyTrendChart" width="300" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Toggle Tabs -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex gap-2 mb-0">
+                        <button id="tableViewBtn" class="btn btn-primary tab-active">Vista Tabella</button>
+                        <button id="kanbanViewBtn" class="btn btn-outline">Vista Kanban</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quotes Table -->
+            <div id="tableView" class="view-container">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Tutti i Preventivi</h3>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-container" style="overflow-x: auto;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th class="sortable" data-sort="id">
+                                            <div class="d-flex align-center justify-between">
+                                                <span>ID Preventivo</span>
+                                                <div class="sort-icons">
+                                                    <span class="sort-icon asc" style="display: none;">▲</span>
+                                                    <span class="sort-icon desc" style="display: none;">▼</span>
+                                                </div>
+                                            </div>
+                                        </th>
+                                        <th class="sortable" data-sort="client">
+                                            <div class="d-flex align-center justify-between">
+                                                <span>Cliente</span>
+                                                <div class="sort-icons">
+                                                    <span class="sort-icon asc" style="display: none;">▲</span>
+                                                    <span class="sort-icon desc" style="display: none;">▼</span>
+                                                </div>
+                                            </div>
+                                        </th>
+                                        <th class="sortable" data-sort="contract">
+                                            <div class="d-flex align-center justify-between">
+                                                <span>Tipo Contratto</span>
+                                                <div class="sort-icons">
+                                                    <span class="sort-icon asc" style="display: none;">▲</span>
+                                                    <span class="sort-icon desc" style="display: none;">▼</span>
+                                                </div>
+                                            </div>
+                                        </th>
+                                        <th class="sortable" data-sort="devices">
+                                            <div class="d-flex align-center justify-between">
+                                                <span>Dispositivi</span>
+                                                <div class="sort-icons">
+                                                    <span class="sort-icon asc" style="display: none;">▲</span>
+                                                    <span class="sort-icon desc" style="display: none;">▼</span>
+                                                </div>
+                                            </div>
+                                        </th>
+                                        <th class="sortable" data-sort="monthlyValue">
+                                            <div class="d-flex align-center justify-between">
+                                                <span>Valore Mensile</span>
+                                                <div class="sort-icons">
+                                                    <span class="sort-icon asc" style="display: none;">▲</span>
+                                                    <span class="sort-icon desc" style="display: none;">▼</span>
+                                                </div>
+                                            </div>
+                                        </th>
+                                        <th class="sortable" data-sort="annualValue">
+                                            <div class="d-flex align-center justify-between">
+                                                <span>Valore Annuale</span>
+                                                <div class="sort-icons">
+                                                    <span class="sort-icon asc" style="display: none;">▲</span>
+                                                    <span class="sort-icon desc" style="display: none;">▼</span>
+                                                </div>
+                                            </div>
+                                        </th>
+                                        <th class="sortable" data-sort="status">
+                                            <div class="d-flex align-center justify-between">
+                                                <span>Stato</span>
+                                                <div class="sort-icons">
+                                                    <span class="sort-icon asc" style="display: none;">▲</span>
+                                                    <span class="sort-icon desc" style="display: none;">▼</span>
+                                                </div>
+                                            </div>
+                                        </th>
+                                        <th class="sortable" data-sort="created">
+                                            <div class="d-flex align-center justify-between">
+                                                <span>Creato</span>
+                                                <div class="sort-icons">
+                                                    <span class="sort-icon asc" style="display: none;">▲</span>
+                                                    <span class="sort-icon desc" style="display: none;">▼</span>
+                                                </div>
+                                            </div>
+                                        </th>
+                                        <th>
+                                            <input type="checkbox" id="selectAllCheckbox" class="form-checkbox">
+                                        </th>
+                                        <th>Azioni</th>
+                                    </tr>
+                                </thead>
+                            <tbody id="quotesTableBody">
+                                <!-- Loading state -->
+                                <tr>
+                                    <td colspan="11" class="text-center p-4">
+                                        <div class="spinner" style="margin: 0 auto 1rem;"></div>
+                                        <p class="mb-0">Caricamento preventivi...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer d-flex justify-between align-center">
+                    <div>
+                        <span id="quotesInfo">Mostro 0 di 0 preventivi</span>
+                    </div>
+                    <div id="pagination" class="d-flex gap-2">
+                        <!-- Pagination buttons will be added here -->
+                    </div>
+                </div>
+            </div>
+           </div>
+
+           <!-- Kanban Board View -->
+           <div id="kanbanView" class="view-container" style="display: none;">
+               <div class="kanban-board">
+                   <div class="kanban-column" data-status="draft">
+                       <div class="kanban-column-header">
+                           <h3>Bozza</h3>
+                           <span class="kanban-count" id="kanban-draft-count">0</span>
+                       </div>
+                       <div class="kanban-cards" id="kanban-draft"></div>
+                   </div>
+                   <div class="kanban-column" data-status="pending">
+                       <div class="kanban-column-header">
+                           <h3>Inviato</h3>
+                           <span class="kanban-count" id="kanban-pending-count">0</span>
+                       </div>
+                       <div class="kanban-cards" id="kanban-pending"></div>
+                   </div>
+                   <div class="kanban-column" data-status="approved">
+                       <div class="kanban-column-header">
+                           <h3>Approvato</h3>
+                           <span class="kanban-count" id="kanban-approved-count">0</span>
+                       </div>
+                       <div class="kanban-cards" id="kanban-approved"></div>
+                   </div>
+                   <div class="kanban-column" data-status="rejected">
+                       <div class="kanban-column-header">
+                           <h3>Rifiutato</h3>
+                           <span class="kanban-count" id="kanban-rejected-count">0</span>
+                       </div>
+                       <div class="kanban-cards" id="kanban-rejected"></div>
+                   </div>
+               </div>
+           </div>
+
+           <!-- Bulk Actions -->
+           <div id="bulkActions" class="card mt-4" style="display: none;">
+               <div class="card-body">
+                   <div class="d-flex justify-between align-center">
+                       <div>
+                           <span id="selectedCount">0 preventivi selezionati</span>
+                       </div>
+                       <div class="d-flex gap-2">
+                           <button id="bulkExport" class="btn btn-outline">Esporta Selezionati</button>
+                           <button id="bulkDelete" class="btn btn-danger">Elimina Selezionati</button>
+                       </div>
+                   </div>
+               </div>
+           </div>
+        </div>
+    </main>
+
+    <!-- Quote Actions Modal -->
+    <div id="quoteActionsModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Azioni Preventivo</h2>
+                <button class="modal-close" data-modal-close>&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Scegli un'azione per il preventivo <strong id="selectedQuoteId"></strong>:</p>
+                <div class="d-flex flex-column gap-2">
+                    <button class="btn btn-primary" onclick="viewQuote()">Visualizza Dettagli</button>
+                    <button class="btn btn-outline" onclick="editQuote()">Modifica Preventivo</button>
+                    <button class="btn btn-outline" onclick="duplicateQuote()">Duplica</button>
+                    <button class="btn btn-outline" onclick="sendQuote()">Invia al Cliente</button>
+                    <hr style="margin: 0.5rem 0;">
+                    <button class="btn btn-success" onclick="approveQuote()">Segna come Approvato</button>
+                    <button class="btn btn-warning" onclick="markPending()">Segna come In Attesa</button>
+                    <button class="btn btn-danger" onclick="deleteQuote()">Elimina Preventivo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Update Modal -->
+    <div id="statusUpdateModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Aggiorna Stato Preventivo</h2>
+                <button class="modal-close" data-modal-close>&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="statusUpdateForm">
+                    <div class="form-group">
+                        <label for="newStatus" class="form-label">Nuovo Stato</label>
+                        <select id="newStatus" class="form-select" required>
+                            <option value="">Seleziona stato...</option>
+                            <option value="draft">Bozza</option>
+                            <option value="pending">In Attesa</option>
+                            <option value="approved">Approvato</option>
+                            <option value="rejected">Rifiutato</option>
+                            <option value="expired">Scaduto</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="statusNotes" class="form-label">Note (Opzionali)</label>
+                        <textarea id="statusNotes" class="form-textarea" rows="3" placeholder="Aggiungi note su questo cambio di stato..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-modal-close>Annulla</button>
+                <button type="button" class="btn btn-primary" onclick="updateQuoteStatus()">Aggiorna Stato</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Quotes page functionality
+        let allQuotes = [];
+        let filteredQuotes = [];
+        let currentPage = 1;
+        let quotesPerPage = 10;
+        let selectedQuoteForAction = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            if (!BulltechApp.auth.isAuthenticated()) {
+                window.location.href = '/index.html';
+                return;
+            }
+
+            // Load user data
+            loadUserData();
+
+            // Initialize quotes page
+            initializeQuotesPage();
+
+            // Setup event listeners
+            setupEventListeners();
+        });
+
+        function loadUserData() {
+            const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
+            const userNameElements = document.querySelectorAll('[data-user-name]');
+            userNameElements.forEach(el => {
+                el.textContent = userData.name || 'User';
+            });
+        }
+
+        function initializeQuotesPage() {
+            // Load demo quotes data
+            loadDemoQuotes();
+
+            // Apply URL filters if any
+            applyUrlFilters();
+        }
+
+        function loadDemoQuotes() {
+            // Demo quotes data
+            allQuotes = [
+                {
+                    id: 'Q240001',
+                    client: 'TechCorp Solutions',
+                    contract: 'Professional MSP',
+                    devices: 25,
+                    monthlyValue: 1125,
+                    annualValue: 13500,
+                    status: 'approved',
+                    created: '2024-08-26',
+                    notes: 'Approved after technical review'
+                },
+                {
+                    id: 'Q240002',
+                    client: 'DataFlow Inc.',
+                    contract: 'Enterprise MSP',
+                    devices: 15,
+                    monthlyValue: 1125,
+                    annualValue: 13500,
+                    status: 'pending',
+                    created: '2024-08-25',
+                    notes: 'Awaiting client approval'
+                },
+                {
+                    id: 'Q240003',
+                    client: 'CloudTech Ltd',
+                    contract: 'Basic MSP',
+                    devices: 30,
+                    monthlyValue: 750,
+                    annualValue: 9000,
+                    status: 'approved',
+                    created: '2024-08-24',
+                    notes: 'Contract signed'
+                },
+                {
+                    id: 'Q240004',
+                    client: 'NetSecure Pro',
+                    contract: 'Professional MSP',
+                    devices: 12,
+                    monthlyValue: 540,
+                    annualValue: 6480,
+                    status: 'draft',
+                    created: '2024-08-23',
+                    notes: 'Still being configured'
+                },
+                {
+                    id: 'Q240005',
+                    client: 'InfoSystems Plus',
+                    contract: 'Enterprise MSP',
+                    devices: 45,
+                    monthlyValue: 3375,
+                    annualValue: 40500,
+                    status: 'pending',
+                    created: '2024-08-22',
+                    notes: 'Requires board approval'
+                },
+                {
+                    id: 'Q240006',
+                    client: 'SecureNet Corp',
+                    contract: 'Basic MSP',
+                    devices: 8,
+                    monthlyValue: 200,
+                    annualValue: 2400,
+                    status: 'rejected',
+                    created: '2024-08-21',
+                    notes: 'Client chose different vendor'
+                },
+                {
+                    id: 'Q240007',
+                    client: 'TechFlow Systems',
+                    contract: 'Professional MSP',
+                    devices: 35,
+                    monthlyValue: 1575,
+                    annualValue: 18900,
+                    status: 'expired',
+                    created: '2024-07-15',
+                    notes: 'Quote validity period expired'
+                },
+                {
+                    id: 'Q240008',
+                    client: 'Digital Innovations',
+                    contract: 'Enterprise MSP',
+                    devices: 60,
+                    monthlyValue: 4500,
+                    annualValue: 54000,
+                    status: 'approved',
+                    created: '2024-08-20',
+                    notes: 'Premium package approved'
+                }
+            ];
+
+            // Update statistics
+            updateEnhancedStatistics();
+
+            // Apply filters and display
+            applyFilters();
+        }
+
+        function setupEventListeners() {
+            // Search and filter inputs
+            document.getElementById('searchQuotes').addEventListener('input', applyFilters);
+            document.getElementById('statusFilter').addEventListener('change', applyFilters);
+            document.getElementById('contractFilter').addEventListener('change', applyFilters);
+            document.getElementById('dateRange').addEventListener('change', applyFilters);
+            document.getElementById('sortBy').addEventListener('change', applyFilters);
+            document.getElementById('clearFilters').addEventListener('click', clearAllFilters);
+
+            // View toggle buttons
+            document.getElementById('tableViewBtn').addEventListener('click', () => switchView('table'));
+            document.getElementById('kanbanViewBtn').addEventListener('click', () => switchView('kanban'));
+
+            // Column sorting
+            document.querySelectorAll('.sortable').forEach(header => {
+                header.addEventListener('click', () => handleColumnSort(header.dataset.sort));
+            });
+
+            // Bulk actions
+            document.getElementById('selectAllCheckbox').addEventListener('change', toggleSelectAll);
+            document.getElementById('bulkExport').addEventListener('click', bulkExport);
+            document.getElementById('bulkDelete').addEventListener('click', bulkDelete);
+
+            // Export button
+            document.getElementById('exportQuotes').addEventListener('click', exportQuotes);
+        }
+
+        function applyUrlFilters() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const filter = urlParams.get('filter');
+            
+            if (filter) {
+                document.getElementById('statusFilter').value = filter;
+            }
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchQuotes').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const contractFilter = document.getElementById('contractFilter').value;
+            const dateRange = document.getElementById('dateRange').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            // Filter quotes
+            filteredQuotes = allQuotes.filter(quote => {
+                // Full-text search filter (client, contract, notes)
+                if (searchTerm && !quote.client.toLowerCase().includes(searchTerm) &&
+                    !quote.id.toLowerCase().includes(searchTerm) &&
+                    !quote.contract.toLowerCase().includes(searchTerm) &&
+                    !quote.notes.toLowerCase().includes(searchTerm)) {
+                    return false;
+                }
+
+                // Status filter
+                if (statusFilter && quote.status !== statusFilter) {
+                    return false;
+                }
+
+                // Contract filter
+                if (contractFilter && quote.contract !== contractFilter) {
+                    return false;
+                }
+
+                // Date range filter (simplified for demo)
+                if (dateRange) {
+                    const quoteDate = new Date(quote.created);
+                    const now = new Date();
+
+                    switch (dateRange) {
+                        case 'today':
+                            if (quoteDate.toDateString() !== now.toDateString()) return false;
+                            break;
+                        case 'week':
+                            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                            if (quoteDate < weekAgo) return false;
+                            break;
+                        case 'month':
+                            if (quoteDate.getMonth() !== now.getMonth() ||
+                                quoteDate.getFullYear() !== now.getFullYear()) return false;
+                            break;
+                        case 'quarter':
+                            const quarterStart = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1);
+                            if (quoteDate < quarterStart) return false;
+                            break;
+                        case 'year':
+                            if (quoteDate.getFullYear() !== now.getFullYear()) return false;
+                            break;
+                    }
+                }
+
+                return true;
+            });
+
+            // Sort quotes
+            filteredQuotes.sort((a, b) => {
+                switch (sortBy) {
+                    case 'date_asc':
+                        return new Date(a.created) - new Date(b.created);
+                    case 'date_desc':
+                        return new Date(b.created) - new Date(a.created);
+                    case 'amount_asc':
+                        return a.monthlyValue - b.monthlyValue;
+                    case 'amount_desc':
+                        return b.monthlyValue - a.monthlyValue;
+                    case 'client_asc':
+                        return a.client.localeCompare(b.client);
+                    case 'contract_asc':
+                        return a.contract.localeCompare(b.contract);
+                    case 'id_asc':
+                        return a.id.localeCompare(b.id);
+                    case 'id_desc':
+                        return b.id.localeCompare(a.id);
+                    case 'devices_asc':
+                        return a.devices - b.devices;
+                    case 'devices_desc':
+                        return b.devices - a.devices;
+                    case 'status_asc':
+                        return a.status.localeCompare(b.status);
+                    case 'status_desc':
+                        return b.status.localeCompare(a.status);
+                    default:
+                        return new Date(b.created) - new Date(a.created);
+                }
+            });
+
+            // Reset to first page
+            currentPage = 1;
+
+            // Display quotes
+            displayQuotes();
+        }
+
+        function displayQuotes() {
+            const tbody = document.getElementById('quotesTableBody');
+            const start = (currentPage - 1) * quotesPerPage;
+            const end = start + quotesPerPage;
+            const quotesToShow = filteredQuotes.slice(start, end);
+
+            if (quotesToShow.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="11" class="text-center p-4">
+                            <p class="mb-0">Nessun preventivo trovato con i criteri selezionati.</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = quotesToShow.map(quote => `
+                    <tr>
+                        <td><strong>${quote.id}</strong></td>
+                        <td>${quote.client}</td>
+                        <td>${quote.contract}</td>
+                        <td>${quote.devices}</td>
+                        <td>${formatCurrency(quote.monthlyValue)}</td>
+                        <td>${formatCurrency(quote.annualValue)}</td>
+                        <td><span class="badge" style="
+                            padding: 0.25rem 0.5rem;
+                            border-radius: var(--radius-sm);
+                            font-size: 0.75rem;
+                            font-weight: 500;
+                            text-transform: uppercase;
+                            background-color: ${getStatusColor(quote.status)};
+                            color: white;
+                        ">${getStatusText(quote.status)}</span></td>
+                        <td>${formatDate(quote.created)}</td>
+                        <td><input type="checkbox" class="form-checkbox row-checkbox" data-quote-id="${quote.id}"></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline" onclick="openQuoteActions('${quote.id}')">Azioni</button>
+                                <button class="btn btn-sm btn-primary" onclick="viewQuoteDetails('${quote.id}')">Visualizza</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // Reset select all checkbox
+            document.getElementById('selectAllCheckbox').checked = false;
+            updateBulkActionsVisibility();
+
+            // Add event listeners for row checkboxes
+            document.querySelectorAll('.row-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', updateBulkActionsVisibility);
+            });
+
+            // Update pagination info
+            updatePaginationInfo();
+        }
+
+        function updatePaginationInfo() {
+            const start = (currentPage - 1) * quotesPerPage + 1;
+            const end = Math.min(currentPage * quotesPerPage, filteredQuotes.length);
+            const total = filteredQuotes.length;
+
+            document.getElementById('quotesInfo').textContent = 
+                `Showing ${start}-${end} of ${total} quotes`;
+
+            // Generate pagination buttons (simplified)
+            const totalPages = Math.ceil(total / quotesPerPage);
+            const pagination = document.getElementById('pagination');
+            
+            let paginationHTML = '';
+            
+            if (currentPage > 1) {
+                paginationHTML += `<button class="btn btn-sm btn-outline" onclick="changePage(${currentPage - 1})">Previous</button>`;
+            }
+            
+            if (totalPages > 1) {
+                paginationHTML += `<span style="padding: 0.5rem;">Page ${currentPage} of ${totalPages}</span>`;
+            }
+            
+            if (currentPage < totalPages) {
+                paginationHTML += `<button class="btn btn-sm btn-outline" onclick="changePage(${currentPage + 1})">Next</button>`;
+            }
+            
+            pagination.innerHTML = paginationHTML;
+        }
+
+        function changePage(newPage) {
+            currentPage = newPage;
+            displayQuotes();
+        }
+
+        function updateQuoteStatistics() {
+            const totalQuotes = allQuotes.length;
+            const pendingQuotes = allQuotes.filter(q => q.status === 'pending').length;
+            const approvedQuotes = allQuotes.filter(q => q.status === 'approved').length;
+            const totalValue = allQuotes.reduce((sum, quote) => sum + quote.annualValue, 0);
+            const conversionRate = totalQuotes > 0 ? Math.round((approvedQuotes / totalQuotes) * 100) : 0;
+
+            document.getElementById('totalQuotesCount').textContent = totalQuotes;
+            document.getElementById('pendingQuotesCount').textContent = pendingQuotes;
+            document.getElementById('approvedQuotesCount').textContent = approvedQuotes;
+            document.getElementById('totalQuoteValue').textContent = formatCurrency(totalValue);
+            document.getElementById('conversionRate').textContent = conversionRate + '%';
+        }
+
+        function openQuoteActions(quoteId) {
+            selectedQuoteForAction = quoteId;
+            document.getElementById('selectedQuoteId').textContent = quoteId;
+            document.getElementById('quoteActionsModal').classList.add('active');
+        }
+
+        function viewQuoteDetails(quoteId) {
+            // Navigate to the dedicated quote view page
+            window.location.href = `quote-preview.html?id=${quoteId}`;
+        }
+
+        function viewQuote() {
+            viewQuoteDetails(selectedQuoteForAction);
+        }
+
+        function editQuote() {
+            BulltechApp.notifications.show('Edit functionality would be implemented here', 'info');
+            document.getElementById('quoteActionsModal').classList.remove('active');
+        }
+
+        function duplicateQuote() {
+            BulltechApp.notifications.show('Quote duplicated successfully!', 'success');
+            document.getElementById('quoteActionsModal').classList.remove('active');
+        }
+
+        function sendQuote() {
+            BulltechApp.notifications.show('Quote sent to client via email', 'success');
+            document.getElementById('quoteActionsModal').classList.remove('active');
+        }
+
+        function approveQuote() {
+            updateQuoteStatusDirect(selectedQuoteForAction, 'approved');
+            document.getElementById('quoteActionsModal').classList.remove('active');
+        }
+
+        function markPending() {
+            updateQuoteStatusDirect(selectedQuoteForAction, 'pending');
+            document.getElementById('quoteActionsModal').classList.remove('active');
+        }
+
+        function deleteQuote() {
+            if (confirm('Are you sure you want to delete this quote? This action cannot be undone.')) {
+                allQuotes = allQuotes.filter(q => q.id !== selectedQuoteForAction);
+                BulltechApp.notifications.show('Quote deleted successfully', 'success');
+                document.getElementById('quoteActionsModal').classList.remove('active');
+                updateEnhancedStatistics();
+                applyFilters();
+            }
+        }
+
+        function updateQuoteStatusDirect(quoteId, newStatus) {
+            const quote = allQuotes.find(q => q.id === quoteId);
+            if (quote) {
+                quote.status = newStatus;
+                BulltechApp.notifications.show(`Quote status updated to ${getStatusText(newStatus)}`, 'success');
+                updateQuoteStatistics();
+                applyFilters();
+            }
+        }
+
+        function updateQuoteStatus() {
+            const newStatus = document.getElementById('newStatus').value;
+            const notes = document.getElementById('statusNotes').value;
+
+            if (!newStatus) {
+                BulltechApp.notifications.show('Please select a status', 'error');
+                return;
+            }
+
+            updateQuoteStatusDirect(selectedQuoteForAction, newStatus);
+            document.getElementById('statusUpdateModal').classList.remove('active');
+            document.getElementById('statusUpdateForm').reset();
+        }
+
+        function exportQuotes() {
+            // Simple CSV export (demo)
+            const csvContent = [
+                ['Quote ID', 'Client', 'Contract', 'Devices', 'Monthly Value', 'Annual Value', 'Status', 'Created'],
+                ...filteredQuotes.map(quote => [
+                    quote.id,
+                    quote.client,
+                    quote.contract,
+                    quote.devices,
+                    quote.monthlyValue,
+                    quote.annualValue,
+                    quote.status,
+                    quote.created
+                ])
+            ].map(row => row.join(',')).join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `quotes_export_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+
+            BulltechApp.notifications.show('Quotes exported successfully!', 'success');
+        }
+
+        function getStatusColor(status) {
+            switch (status) {
+                case 'approved':
+                    return 'var(--success-green)';
+                case 'pending':
+                    return 'var(--warning-yellow)';
+                case 'rejected':
+                    return 'var(--error-red)';
+                case 'expired':
+                    return 'var(--secondary-gray)';
+                case 'draft':
+                default:
+                    return 'var(--secondary-gray-light)';
+            }
+        }
+
+        function getStatusText(status) {
+            switch (status) {
+                case 'approved':
+                    return 'Approved';
+                case 'pending':
+                    return 'Pending';
+                case 'rejected':
+                    return 'Rejected';
+                case 'expired':
+                    return 'Expired';
+                case 'draft':
+                    return 'Draft';
+                default:
+                    return status;
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('it-IT', {
+                style: 'currency',
+                currency: 'EUR'
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('it-IT');
+        }
+
+        // New enhanced functions
+        function clearAllFilters() {
+            document.getElementById('searchQuotes').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('contractFilter').value = '';
+            document.getElementById('dateRange').value = '';
+            document.getElementById('sortBy').value = 'date_desc';
+            applyFilters();
+            BulltechApp.notifications.show('Filtri cancellati', 'info');
+        }
+
+        function switchView(viewType) {
+            const tableView = document.getElementById('tableView');
+            const kanbanView = document.getElementById('kanbanView');
+            const tableBtn = document.getElementById('tableViewBtn');
+            const kanbanBtn = document.getElementById('kanbanViewBtn');
+
+            if (viewType === 'table') {
+                tableView.style.display = 'block';
+                kanbanView.style.display = 'none';
+                tableBtn.classList.add('tab-active');
+                kanbanBtn.classList.remove('tab-active');
+                displayQuotes();
+            } else {
+                tableView.style.display = 'none';
+                kanbanView.style.display = 'block';
+                tableBtn.classList.remove('tab-active');
+                kanbanBtn.classList.add('tab-active');
+                displayKanban();
+            }
+        }
+
+        function handleColumnSort(column) {
+            const sortBy = document.getElementById('sortBy');
+            const currentSort = sortBy.value;
+
+            if (currentSort === column + '_desc') {
+                sortBy.value = column + '_asc';
+            } else {
+                sortBy.value = column + '_desc';
+            }
+
+            // Update sort icons
+            document.querySelectorAll('.sort-icon').forEach(icon => {
+                icon.style.display = 'none';
+            });
+
+            const header = document.querySelector(`[data-sort="${column}"]`);
+            const icons = header.querySelectorAll('.sort-icon');
+            if (sortBy.value === column + '_desc') {
+                icons[1].style.display = 'inline'; // desc icon
+            } else {
+                icons[0].style.display = 'inline'; // asc icon
+            }
+
+            applyFilters();
+        }
+
+        function toggleSelectAll() {
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+
+            rowCheckboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+            });
+
+            updateBulkActionsVisibility();
+        }
+
+        function updateBulkActionsVisibility() {
+            const selectedCheckboxes = document.querySelectorAll('.row-checkbox:checked');
+            const bulkActions = document.getElementById('bulkActions');
+            const selectedCount = document.getElementById('selectedCount');
+
+            if (selectedCheckboxes.length > 0) {
+                bulkActions.style.display = 'block';
+                selectedCount.textContent = `${selectedCheckboxes.length} preventivo/i selezionato/i`;
+            } else {
+                bulkActions.style.display = 'none';
+            }
+        }
+
+        function bulkExport() {
+            const selectedCheckboxes = document.querySelectorAll('.row-checkbox:checked');
+            const selectedIds = Array.from(selectedCheckboxes).map(cb => cb.dataset.quoteId);
+            const selectedQuotes = allQuotes.filter(quote => selectedIds.includes(quote.id));
+
+            const csvContent = [
+                ['Quote ID', 'Client', 'Contract', 'Devices', 'Monthly Value', 'Annual Value', 'Status', 'Created'],
+                ...selectedQuotes.map(quote => [
+                    quote.id,
+                    quote.client,
+                    quote.contract,
+                    quote.devices,
+                    quote.monthlyValue,
+                    quote.annualValue,
+                    quote.status,
+                    quote.created
+                ])
+            ].map(row => row.join(',')).join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `preventivi_selezionati_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+
+            BulltechApp.notifications.show(`${selectedQuotes.length} preventivi esportati`, 'success');
+        }
+
+        function bulkDelete() {
+            const selectedCheckboxes = document.querySelectorAll('.row-checkbox:checked');
+            const selectedIds = Array.from(selectedCheckboxes).map(cb => cb.dataset.quoteId);
+
+            if (confirm(`Sei sicuro di voler eliminare ${selectedIds.length} preventivo/i? Questa azione non può essere annullata.`)) {
+                allQuotes = allQuotes.filter(quote => !selectedIds.includes(quote.id));
+                BulltechApp.notifications.show(`${selectedIds.length} preventivo/i eliminato/i`, 'success');
+                updateQuoteStatistics();
+                applyFilters();
+            }
+        }
+
+        function displayKanban() {
+            const columns = {
+                'draft': document.getElementById('kanban-draft'),
+                'pending': document.getElementById('kanban-pending'),
+                'approved': document.getElementById('kanban-approved'),
+                'rejected': document.getElementById('kanban-rejected')
+            };
+
+            const counts = {
+                'draft': document.getElementById('kanban-draft-count'),
+                'pending': document.getElementById('kanban-pending-count'),
+                'approved': document.getElementById('kanban-approved-count'),
+                'rejected': document.getElementById('kanban-rejected-count')
+            };
+
+            // Clear all columns
+            Object.values(columns).forEach(column => column.innerHTML = '');
+
+            // Group quotes by status
+            const quotesByStatus = {};
+            ['draft', 'pending', 'approved', 'rejected'].forEach(status => {
+                quotesByStatus[status] = filteredQuotes.filter(quote => quote.status === status);
+            });
+
+            // Populate columns
+            Object.entries(quotesByStatus).forEach(([status, quotes]) => {
+                counts[status].textContent = quotes.length;
+
+                quotes.forEach(quote => {
+                    const card = document.createElement('div');
+                    card.className = 'kanban-card';
+                    card.setAttribute('data-quote-id', quote.id);
+                    card.innerHTML = `
+                        <div class="kanban-card-header">
+                            <strong>${quote.id}</strong>
+                            <span class="kanban-card-value">${formatCurrency(quote.monthlyValue)}/mese</span>
+                        </div>
+                        <div class="kanban-card-body">
+                            <div class="kanban-card-client">${quote.client}</div>
+                            <div class="kanban-card-contract">${quote.contract}</div>
+                            <div class="kanban-card-devices">${quote.devices} dispositivi</div>
+                        </div>
+                        <div class="kanban-card-footer">
+                            <small>${formatDate(quote.created)}</small>
+                        </div>
+                    `;
+                    card.addEventListener('click', () => viewQuoteDetails(quote.id));
+                    columns[status].appendChild(card);
+                });
+            });
+        }
+
+        function updateEnhancedStatistics() {
+            const totalQuotes = allQuotes.length;
+            const pendingQuotes = allQuotes.filter(q => q.status === 'pending').length;
+            const approvedQuotes = allQuotes.filter(q => q.status === 'approved').length;
+            const totalValue = allQuotes.reduce((sum, quote) => sum + quote.annualValue, 0);
+            const conversionRate = totalQuotes > 0 ? Math.round((approvedQuotes / totalQuotes) * 100) : 0;
+            const averageValue = totalQuotes > 0 ? totalValue / totalQuotes : 0;
+
+            // Mock trend data (in a real app, this would come from historical data)
+            const mockTrends = {
+                total: Math.floor(Math.random() * 20) - 10,
+                pending: Math.floor(Math.random() * 20) - 10,
+                approved: Math.floor(Math.random() * 20) - 10,
+                value: Math.floor(Math.random() * 20) - 10,
+                conversion: Math.floor(Math.random() * 20) - 10,
+                average: Math.floor(Math.random() * 20) - 10
+            };
+
+            document.getElementById('totalQuotesCount').textContent = totalQuotes;
+            document.getElementById('pendingQuotesCount').textContent = pendingQuotes;
+            document.getElementById('approvedQuotesCount').textContent = approvedQuotes;
+            document.getElementById('totalQuoteValue').textContent = formatCurrency(totalValue);
+            document.getElementById('conversionRate').textContent = conversionRate + '%';
+            document.getElementById('averageValue').textContent = formatCurrency(averageValue);
+
+            // Update trends
+            document.getElementById('totalTrend').textContent = `${mockTrends.total >= 0 ? '+' : ''}${mockTrends.total}% vs mese scorso`;
+            document.getElementById('pendingTrend').textContent = `${mockTrends.pending >= 0 ? '+' : ''}${mockTrends.pending}% vs mese scorso`;
+            document.getElementById('approvedTrend').textContent = `${mockTrends.approved >= 0 ? '+' : ''}${mockTrends.approved}% vs mese scorso`;
+            document.getElementById('valueTrend').textContent = `${mockTrends.value >= 0 ? '+' : ''}${mockTrends.value}% vs mese scorso`;
+            document.getElementById('conversionTrend').textContent = `${mockTrends.conversion >= 0 ? '+' : ''}${mockTrends.conversion}% vs mese scorso`;
+            document.getElementById('averageTrend').textContent = `${mockTrends.average >= 0 ? '+' : ''}${mockTrends.average}% vs mese scorso`;
+
+            // Create monthly trend chart
+            createMonthlyTrendChart();
+        }
+
+        function createMonthlyTrendChart() {
+            const canvas = document.getElementById('monthlyTrendChart');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+
+            // Mock monthly data
+            const monthlyData = {
+                labels: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu'],
+                approved: [12, 19, 15, 25, 22, 30],
+                total: [45, 59, 48, 72, 56, 78]
+            };
+
+            // Simple SVG-based chart
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 40;
+            const chartWidth = width - 2 * padding;
+            const chartHeight = height - 2 * padding;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw axes
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, height - padding);
+            ctx.lineTo(width - padding, height - padding);
+            ctx.strokeStyle = '#ddd';
+            ctx.stroke();
+
+            // Draw grid lines
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (chartHeight / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.strokeStyle = '#f0f0f0';
+                ctx.stroke();
+            }
+
+            // Draw approved quotes line
+            ctx.beginPath();
+            ctx.strokeStyle = 'var(--success-green)';
+            ctx.lineWidth = 3;
+            monthlyData.approved.forEach((value, index) => {
+                const x = padding + (chartWidth / 5) * index;
+                const y = height - padding - (value / 80) * chartHeight;
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.stroke();
+
+            // Draw total quotes line
+            ctx.beginPath();
+            ctx.strokeStyle = 'var(--primary-color)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            monthlyData.total.forEach((value, index) => {
+                const x = padding + (chartWidth / 5) * index;
+                const y = height - padding - (value / 80) * chartHeight;
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Add legend
+            ctx.fillStyle = 'var(--success-green)';
+            ctx.fillRect(width - 100, 20, 12, 12);
+            ctx.fillStyle = 'var(--text-color)';
+            ctx.font = '12px Arial';
+            ctx.fillText('Approvati', width - 85, 32);
+
+            ctx.fillStyle = 'var(--primary-color)';
+            ctx.fillRect(width - 100, 40, 12, 12);
+            ctx.fillStyle = 'var(--text-color)';
+            ctx.fillText('Totali', width - 85, 52);
+        }
+
+        // Initialize enhanced statistics on load
+        function initializeEnhancedFeatures() {
+            updateEnhancedStatistics();
+        }
+
+        // Call enhanced initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // ... existing code ...
+            initializeEnhancedFeatures();
+        });
+    </script>
+
+    <style>
+        /* Enhanced Styles */
+        .analytics-dashboard .stat-trend {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sortable:hover {
+            background-color: var(--hover-color);
+        }
+
+        .sort-icons {
+            margin-left: 0.5rem;
+        }
+
+        .sort-icon {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .tab-active {
+            background-color: var(--primary-color) !important;
+            color: white !important;
+        }
+
+        .kanban-board {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+        }
+
+        .kanban-column {
+            flex: 1;
+            min-width: 300px;
+            background-color: var(--background-light);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+        }
+
+        .kanban-column-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .kanban-column-header h3 {
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .kanban-count {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+        }
+
+        .kanban-cards {
+            min-height: 200px;
+        }
+
+        .kanban-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .kanban-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .kanban-card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .kanban-card-value {
+            color: var(--success-green);
+            font-weight: 600;
+        }
+
+        .kanban-card-body {
+            margin-bottom: 0.5rem;
+        }
+
+        .kanban-card-client {
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .kanban-card-contract {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .kanban-card-devices {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .kanban-card-footer {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .bulk-actions {
+            background-color: var(--background-light);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .kanban-board {
+                flex-direction: column;
+            }
+
+            .kanban-column {
+                min-width: unset;
+            }
+
+            .analytics-dashboard .col-4 {
+                margin-top: 1rem;
+            }
+        }
+    </style>
+</body>
+</html>

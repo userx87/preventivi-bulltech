@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anteprima Preventivo - Bulltech MSP Quote System</title>
+    <meta name="description" content="Visualizza e stampa preventivo servizi MSP">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+    <!-- Font offline - usando font di sistema per compatibilità offline -->
+    <style>
+        /* Inter Font Fallback - Font di sistema per offline */
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 400;
+            src: local('Inter Regular'), local('Inter-Regular'),
+                 local('system-ui'), local('-apple-system'), local('BlinkMacSystemFont');
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 500;
+            src: local('Inter Medium'), local('Inter-Medium'),
+                 local('system-ui'), local('-apple-system'), local('BlinkMacSystemFont');
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 600;
+            src: local('Inter SemiBold'), local('Inter-SemiBold'),
+                 local('system-ui'), local('-apple-system'), local('BlinkMacSystemFont');
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 700;
+            src: local('Inter Bold'), local('Inter-Bold'),
+                 local('system-ui'), local('-apple-system'), local('BlinkMacSystemFont');
+        }
+        /* Fallback font stack per massima compatibilità offline */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+        }
+    </style>
+    <!-- Font Awesome offline - usando caratteri Unicode per icone essenziali -->
+    <style>
+        /* Icone Font Awesome essenziali come caratteri Unicode o SVG */
+        .fas.fa-euro-sign:before { content: "€"; font-family: monospace; }
+        .fas.fa-desktop:before { content: "🖥️"; }
+        .fas.fa-clock:before { content: "🕐"; }
+        .fas.fa-save:before { content: "💾"; }
+        .fas.fa-check:before { content: "✓"; }
+        .fas.fa-times:before { content: "✗"; }
+        .fas.fa-edit:before { content: "✏️"; }
+        .fas.fa-trash:before { content: "🗑️"; }
+        .fas.fa-plus:before { content: "+"; font-family: monospace; }
+        .fas.fa-file-alt:before { content: "📄"; }
+        .fas.fa-paper-plane:before { content: "📤"; }
+        .fas.fa-info-circle:before { content: "ℹ️"; }
+        .fas.fa-clipboard-list:before { content: "📋"; }
+        .fas.fa-server:before { content: "🖥️"; }
+        .fas.fa-calculator:before { content: "🧮"; }
+        .fas.fa-trophy:before { content: "🏆"; }
+        .fas.fa-file-contract:before { content: "📑"; }
+        .fas.fa-signature:before { content: "✍️"; }
+        .fas.fa-sticky-note:before { content: "📝"; }
+    </style>
+    <style>
+        :root {
+            --primary-blue: #2E3B52;
+            --accent-purple: #4F46E5;
+            --success-green: #10B981;
+            --warning-amber: #F59E0B;
+            --danger-red: #EF4444;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-muted: #9CA3AF;
+            --background-white: #FFFFFF;
+            --background-light: #F9FAFB;
+            --background-card: #FFFFFF;
+            --border-light: #E5E7EB;
+            --border-medium: #D1D5DB;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --gradient-primary: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-purple) 100%);
+            --gradient-success: linear-gradient(135deg, #059669 0%, var(--success-green) 100%);
+            --gradient-warning: linear-gradient(135deg, #D97706 0%, var(--warning-amber) 100%);
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * {
+            font-family: var(--font-family);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .modern-header {
+            background: var(--gradient-primary);
+            padding: 2rem 0;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modern-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><defs><pattern id="grain" width="100" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="30" cy="5" r="0.3" fill="white" opacity="0.08"/><circle cx="50" cy="15" r="0.4" fill="white" opacity="0.06"/><circle cx="70" cy="8" r="0.2" fill="white" opacity="0.1"/><circle cx="90" cy="12" r="0.6" fill="white" opacity="0.05"/></pattern></defs><rect width="100" height="20" fill="url(%23grain)"/></svg>') repeat;
+            opacity: 0.1;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .modern-logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            background: linear-gradient(45deg, #ffffff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .quote-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-draft {
+            background: linear-gradient(135deg, #64748B, #94A3B8);
+            color: white;
+        }
+
+        .status-sent {
+            background: var(--gradient-warning);
+            color: white;
+        }
+
+        .status-approved {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #3B82F6, #60A5FA);
+            color: white;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .summary-card {
+            background: var(--background-card);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .summary-card.success::before {
+            background: var(--gradient-success);
+        }
+
+        .summary-card.warning::before {
+            background: var(--gradient-warning);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon.primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-purple));
+            color: white;
+        }
+
+        .card-icon.success {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .card-icon.warning {
+            background: var(--gradient-warning);
+            color: white;
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .quote-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--background-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+        }
+
+        .quote-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .quote-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 100%);
+        }
+
+        .quote-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .quote-subtitle {
+            font-size: 1.25rem;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 2rem;
+        }
+
+        .quote-number {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+
+        .quote-number h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: white;
+        }
+
+        .quote-number p {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            margin: 0;
+        }
+
+        .sidebar {
+            background: var(--background-light);
+            padding: 2rem;
+            border-right: 1px solid var(--border-light);
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-section h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .company-info {
+            font-size: 0.875rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .company-info strong {
+            color: var(--text-primary);
+        }
+
+        .main-content {
+            padding: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .section-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .modern-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--background-card);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+        }
+
+        .modern-table thead th {
+            background: var(--gradient-primary);
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1rem;
+            text-align: left;
+        }
+
+        .modern-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .modern-table tbody tr:hover {
+            background: var(--background-light);
+            transform: scale(1.01);
+        }
+
+        .modern-table tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.875rem;
+        }
+
+        .modern-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .pricing-summary {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin: 2rem 0;
+        }
+
+        .pricing-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .pricing-row:last-child {
+            border-bottom: none;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .value-proposition {
+            background: var(--background-light);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin: 2rem 0;
+        }
+
+        .value-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+        }
+
+        .value-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--background-card);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .value-list li::before {
+            content: '✓';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: var(--gradient-success);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .modern-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modern-btn.primary {
+            background: var(--gradient-success);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .modern-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modern-btn.secondary {
+            background: var(--gradient-warning);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .modern-btn.danger {
+            background: linear-gradient(135deg, var(--danger-red), #DC2626);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .alert-modern {
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid;
+            margin: 1rem 0;
+        }
+
+        .alert-modern.info {
+            background: linear-gradient(135deg, #EBF8FF, #DBEAFE);
+            border-color: #60A5FA;
+            color: #1E40AF;
+        }
+
+        .alert-modern.success {
+            background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+            border-color: var(--success-green);
+            color: #059669;
+        }
+
+        .footer-modern {
+            background: var(--gradient-primary);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            font-weight: 500;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .header, .action-buttons, #statusActions {
+                display: none;
+            }
+            .quote-container {
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .quote-container {
+                margin: 1rem;
+            }
+            .quote-title {
+                font-size: 2rem;
+            }
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Real-time editing styles */
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border-medium);
+            background: var(--background-white);
+            color: var(--text-primary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .quantity-btn:hover {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            padding: 0.25rem;
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-sm);
+            background: var(--background-white);
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-sm);
+            background: var(--background-white);
+            color: var(--text-primary);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body data-page="quote-preview">
+    <!-- Modern Header -->
+    <header class="modern-header no-print">
+        <div class="container">
+            <div class="header-content">
+                <a href="quotes.html" class="modern-logo">Bulltech</a>
+                
+                <div class="quote-status status-draft" id="quoteStatusBadge">
+                    <i class="fas fa-file-alt"></i>
+                    <span id="statusText">Bozza</span>
+                </div>
+
+                <div class="user-menu">
+                    <button class="user-menu-toggle" style="color: white; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: var(--radius-md);">
+                        <span data-user-name>User</span>
+                        <span style="margin-left: 0.5rem;">▼</span>
+                    </button>
+                    <div class="user-menu-dropdown">
+                        <a href="#" class="user-menu-item">Profilo</a>
+                        <a href="#" class="user-menu-item">Impostazioni</a>
+                        <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid var(--border-color);">
+                        <a href="#" class="user-menu-item" onclick="BulltechApp.auth.logout()">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Action Buttons -->
+            <div class="d-flex justify-between align-center mb-4 no-print" id="actionButtons">
+                <div>
+                    <a href="/quotes.html" class="btn btn-outline">← Torna ai Preventivi</a>
+                </div>
+                <div class="d-flex gap-2">
+                    <button id="editQuote" class="btn btn-outline">Modifica nel Wizard</button>
+                    <button id="saveChanges" class="btn btn-outline">
+                        <i class="fas fa-save"></i> Salva Modifiche
+                        <span id="saveStatus" style="margin-left: 5px;"></span>
+                    </button>
+                    <button id="convertToQuote" class="btn btn-success" style="display: none;">
+                        <i class="fas fa-check"></i> Converti in Preventivo
+                    </button>
+                    <button id="sendQuote" class="btn btn-outline">Invia al Cliente</button>
+                    <button id="downloadPDF" class="btn btn-outline">Scarica PDF</button>
+                    <button id="printQuote" class="btn btn-primary" onclick="BulltechApp.pdf.printQuote()">Stampa Preventivo</button>
+                </div>
+            </div>
+
+            <!-- Visual Summary Cards -->
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <div class="card-icon primary">
+                        <i class="fas fa-euro-sign"></i>
+                    </div>
+                    <div class="card-title">Valore Mensile Ricorrente</div>
+                    <div class="card-value" id="summaryMonthlyValue">€0</div>
+                    <div class="card-subtitle">MRR (Monthly Recurring Revenue)</div>
+                </div>
+                
+                <div class="summary-card success">
+                    <div class="card-icon success">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="card-title">Valore Annuale Totale</div>
+                    <div class="card-value" id="summaryAnnualValue">€0</div>
+                    <div class="card-subtitle">ARR (Annual Recurring Revenue)</div>
+                </div>
+                
+                <div class="summary-card warning">
+                    <div class="card-icon warning">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <div class="card-title">Dispositivi Totali</div>
+                    <div class="card-value" id="summaryDeviceCount">0</div>
+                    <div class="card-subtitle">Device sotto gestione MSP</div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="card-icon primary">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="card-title">Validità Preventivo</div>
+                    <div class="card-value" id="summaryValidDays">30</div>
+                    <div class="card-subtitle">giorni rimanenti</div>
+                </div>
+            </div>
+
+            <!-- Modern Quote Document -->
+            <div class="quote-container" id="quoteDocument">
+                <!-- Modern Quote Header -->
+                <div class="quote-header">
+                    <div class="row align-center">
+                        <div class="col-8">
+                            <h1 class="quote-title">Bulltech</h1>
+                            <p class="quote-subtitle">Preventivo Servizi MSP Professionali</p>
+                        </div>
+                        <div class="col-4 text-right">
+                            <div class="quote-number">
+                                <h3>PREVENTIVO</h3>
+                                <p id="quoteNumber">#Q000000</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" style="min-height: 600px;">
+                    <!-- Left Sidebar -->
+                    <div class="col-4 sidebar">
+                        <!-- Company Details -->
+                        <div class="sidebar-section">
+                            <h4>Da:</h4>
+                            <div class="company-info">
+                                <strong>Bulltech S.r.l.</strong><br>
+                                Via Roma, 123<br>
+                                20121 Milano, Italy<br>
+                                Tel: +39 02 1234567<br>
+                                Email: info@bulltech.com<br>
+                                P.IVA: IT12345678901
+                            </div>
+                        </div>
+
+                        <div class="sidebar-section">
+                            <h4>A:</h4>
+                            <div class="company-info" id="clientDetails">
+                                <strong>Caricamento dettagli cliente...</strong>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-section">
+                            <h4>Dettagli Preventivo:</h4>
+                            <div class="company-info">
+                                <strong>Data:</strong> <span id="quoteDate">-</span><br>
+                                <strong>Valido fino al:</strong> <span id="quoteValidUntil">-</span><br>
+                                <strong>Durata contratto:</strong> 12 mesi<br>
+                                <strong>Termini pagamento:</strong> 30 giorni
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Content Area -->
+                    <div class="col-8 main-content">
+                        <!-- Quote Summary -->
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                            <h3>Riepilogo Preventivo</h3>
+                        </div>
+                        
+                        <div class="alert-modern info" id="contractSummary">
+                            <!-- Contract details will be populated here -->
+                        </div>
+
+                        <!-- MSP Services Table -->
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <h3>Servizi MSP</h3>
+                        </div>
+
+                        <div class="alert-modern info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Modifica in tempo reale:</strong> Puoi modificare le quantità dei dispositivi direttamente qui. Le modifiche vengono salvate automaticamente.
+                        </div>
+
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Servizio</th>
+                                    <th>Dispositivi</th>
+                                    <th>Prezzo Unitario</th>
+                                    <th>Totale</th>
+                                    <th>Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mspServicesTable">
+                                <!-- MSP services will be populated here -->
+                            </tbody>
+                        </table>
+
+                        <!-- Additional Services Table -->
+                        <div id="additionalServicesSection" style="display: none;">
+                            <div class="section-header">
+                                <div class="section-icon">
+                                    <i class="fas fa-plus-circle"></i>
+                                </div>
+                                <h3>Servizi Aggiuntivi</h3>
+                            </div>
+
+                            <div class="alert-modern info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Modifica servizi:</strong> Puoi aggiungere o rimuovere servizi aggiuntivi. Le modifiche vengono applicate immediatamente.
+                            </div>
+
+                            <table class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th>Servizio</th>
+                                        <th>Descrizione</th>
+                                        <th>Prezzo Mensile</th>
+                                        <th>Azioni</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="additionalServicesTable">
+                                    <!-- Additional services will be populated here -->
+                                </tbody>
+                            </table>
+
+                            <!-- Add Service Button -->
+                            <div class="text-center mt-3">
+                                <button id="addServiceBtn" class="btn btn-outline">
+                                    <i class="fas fa-plus"></i> Aggiungi Servizio
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Hour Package -->
+                        <div id="hourPackageSection" style="display: none;">
+                            <div class="section-header">
+                                <div class="section-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <h3>Pacchetto Ore</h3>
+                            </div>
+                            
+                            <div class="alert-modern success" id="hourPackageDetails">
+                                <!-- Hour package details will be populated here -->
+                            </div>
+                        </div>
+
+                        <!-- Pricing Breakdown -->
+                        <div class="pricing-summary">
+                            <div class="section-header" style="border-bottom: 2px solid rgba(255,255,255,0.2); color: white;">
+                                <div class="section-icon" style="background: rgba(255,255,255,0.2);">
+                                    <i class="fas fa-calculator"></i>
+                                </div>
+                                <h3 style="color: white;">Riepilogo Investimento</h3>
+                            </div>
+                            
+                            <div class="pricing-row">
+                                <span>Servizi MSP (Mensili):</span>
+                                <span id="monthlyMspTotal">€0.00</span>
+                            </div>
+                            <div class="pricing-row">
+                                <span>Servizi Aggiuntivi (Mensili):</span>
+                                <span id="monthlyServicesTotal">€0.00</span>
+                            </div>
+                            <div class="pricing-row">
+                                <span>Pacchetto Ore (Una tantum):</span>
+                                <span id="hourPackageTotal">€0.00</span>
+                            </div>
+                            <div class="pricing-row">
+                                <span>Totale Mensile:</span>
+                                <span id="grandMonthlyTotal">€0.00</span>
+                            </div>
+                            <div class="pricing-row">
+                                <span>TOTALE ANNUALE:</span>
+                                <span id="grandAnnualTotal">€0.00</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Value Proposition -->
+                        <div class="value-proposition">
+                            <div class="section-header">
+                                <div class="section-icon">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <h3>Proposta di Valore</h3>
+                            </div>
+                            
+                            <ul class="value-list">
+                                <li>Monitoraggio proattivo 24/7</li>
+                                <li>Riduzione downtime e costi IT</li>
+                                <li>Sicurezza e compliance avanzate</li>
+                                <li>Soluzione scalabile che cresce con te</li>
+                                <li>Team di supporto dedicato</li>
+                                <li>Report regolari e ottimizzazione</li>
+                            </ul>
+                        </div>
+
+                        <!-- Quote Notes -->
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-sticky-note"></i>
+                            </div>
+                            <h3>Note del Preventivo</h3>
+                        </div>
+
+                        <div class="alert-modern info">
+                            <div class="mb-3">
+                                <label class="form-label">Note aggiuntive per il cliente:</label>
+                                <textarea id="quoteNotesEditor" class="form-input" rows="4" placeholder="Inserisci eventuali note aggiuntive per il preventivo..."></textarea>
+                            </div>
+                            <button id="saveNotesBtn" class="btn btn-primary btn-sm">
+                                <i class="fas fa-save"></i> Salva Note
+                            </button>
+                        </div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-file-contract"></i>
+                            </div>
+                            <h3>Termini e Condizioni</h3>
+                        </div>
+                        
+                        <div class="value-proposition">
+                            <div style="font-size: 0.875rem; line-height: 1.6; color: var(--text-secondary);">
+                                <p><strong style="color: var(--text-primary);">Termini di Pagamento:</strong> 30 giorni netti dalla data fattura.</p>
+                                <p><strong style="color: var(--text-primary);">Inizio Servizi:</strong> I servizi inizieranno entro 5 giorni lavorativi dalla firma dell'accordo.</p>
+                                <p><strong style="color: var(--text-primary);">Durata Contratto:</strong> Impegno iniziale di 12 mesi, poi mese per mese.</p>
+                                <p><strong style="color: var(--text-primary);">Validità Preventivo:</strong> Questo preventivo è valido per 30 giorni dalla data di emissione.</p>
+                                <p><strong style="color: var(--text-primary);">Prezzi:</strong> I prezzi sono in EUR e escludono le tasse applicabili salvo diversamente indicato.</p>
+                                <p><strong style="color: var(--text-primary);">Accettazione:</strong> L'accettazione di questo preventivo costituisce accordo ai nostri termini standard di servizio.</p>
+                            </div>
+                        </div>
+
+                        <!-- Signature Section -->
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-signature"></i>
+                            </div>
+                            <h3>Firme</h3>
+                        </div>
+                        
+                        <div class="row" style="margin-top: 2rem;">
+                            <div class="col-6">
+                                <h4 style="color: var(--primary-blue); margin-bottom: 1.5rem;">Accettazione Cliente</h4>
+                                <div style="margin-top: 3rem;">
+                                    <div style="border-top: 2px solid var(--border-medium); width: 250px; margin-bottom: 0.5rem;"></div>
+                                    <p style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">Firma e Data Cliente</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <h4 style="color: var(--primary-blue); margin-bottom: 1.5rem;">Rappresentante Bulltech</h4>
+                                <div style="margin-top: 3rem;">
+                                    <div style="border-top: 2px solid var(--border-medium); width: 250px; margin-bottom: 0.5rem;"></div>
+                                    <p style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">Firma Autorizzata e Data</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modern Footer -->
+                <div class="footer-modern">
+                    <p style="margin: 0;">
+                        <strong>Bulltech S.r.l.</strong> | www.bulltech.com | info@bulltech.com | +39 02 1234567
+                    </p>
+                </div>
+            </div>
+
+            <!-- Status Actions (if quote is pending) -->
+            <div class="text-center mt-4 no-print" id="statusActions" style="display: none;">
+                <div class="action-buttons">
+                    <button class="modern-btn primary" onclick="approveQuote()">
+                        <i class="fas fa-check"></i>
+                        Approva Preventivo
+                    </button>
+                    <button class="modern-btn secondary" onclick="requestChanges()">
+                        <i class="fas fa-edit"></i>
+                        Richiedi Modifiche
+                    </button>
+                    <button class="modern-btn danger" onclick="rejectQuote()">
+                        <i class="fas fa-times"></i>
+                        Rifiuta Preventivo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Send Quote Modal -->
+    <div id="sendQuoteModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Invia Preventivo al Cliente</h2>
+                <button class="modal-close" data-modal-close>&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="sendQuoteForm">
+                    <div class="form-group">
+                        <label class="form-label">Email Destinatario</label>
+                        <input type="email" id="recipientEmail" class="form-input" placeholder="cliente@azienda.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Oggetto</label>
+                        <input type="text" id="emailSubject" class="form-input" value="Preventivo Servizi MSP da Bulltech" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Messaggio</label>
+                        <textarea id="emailMessage" class="form-textarea" rows="6" required>Gentile Cliente,
+
+In allegato trova il nostro preventivo per i servizi MSP per la vostra valutazione. Siamo entusiasti di collaborare con voi per fornire servizi completi di gestione e supporto IT.
+
+Il preventivo è valido per 30 giorni. Se ha domande o necessita chiarimenti, non esiti a contattarci.
+
+Cordiali saluti,
+Team Bulltech</textarea>
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" id="attachPDF" class="form-check-input" checked>
+                        <label class="form-check-label">Allega versione PDF del preventivo</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-modal-close>Annulla</button>
+                <button type="button" class="btn btn-primary" onclick="sendQuoteEmail()">Invia Preventivo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF generation library - versione offline commentata per pubblicazione standalone
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    -->
+    <!-- Versione offline semplificata per generazione PDF -->
+    <script>
+        // Funzione di fallback per generazione PDF offline
+        window.html2pdf = window.html2pdf || {
+            set: function() { return this; },
+            from: function() { return this; },
+            save: function() {
+                alert('Funzionalità PDF non disponibile in modalità offline. Connettersi a internet per utilizzare questa funzione.');
+            }
+        };
+    </script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Quote preview functionality
+        let currentQuote = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            if (!BulltechApp.auth.isAuthenticated()) {
+                window.location.href = '/index.html';
+                return;
+            }
+
+            // Load user data
+            loadUserData();
+
+            // Load quote data
+            loadQuoteData();
+
+            // Setup event listeners
+            setupEventListeners();
+        });
+
+        function loadUserData() {
+            const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
+            const userNameElements = document.querySelectorAll('[data-user-name]');
+            userNameElements.forEach(el => {
+                el.textContent = userData.name || 'User';
+            });
+        }
+
+        async function loadQuoteData() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const quoteId = urlParams.get('id');
+                const draftId = urlParams.get('draft_id');
+
+                if (draftId) {
+                    // Carica draft esistente
+                    const draftResponse = await BulltechApp.api.get(`/quote_draft.php?draft_id=${draftId}`);
+                    if (draftResponse.success) {
+                        currentQuote = draftResponse.data;
+                        RealTimeEditor.draftId = draftId;
+                        RealTimeEditor.lastModified = new Date(draftResponse.data.last_modified);
+                        displayQuote();
+                        return;
+                    }
+                }
+
+                if (quoteId) {
+                    // Carica preventivo esistente
+                    const quoteResponse = await BulltechApp.api.get(`/quotes.php?id=${quoteId}`);
+                    if (quoteResponse.success) {
+                        currentQuote = quoteResponse.data;
+                        displayQuote();
+                        return;
+                    }
+                }
+
+                // Try to load from localStorage first (from wizard)
+                const storedQuote = localStorage.getItem('current_quote');
+                if (storedQuote) {
+                    try {
+                        currentQuote = JSON.parse(storedQuote);
+                        console.log('Loaded quote from localStorage:', currentQuote);
+                        
+                        // Ensure all required fields exist
+                        if (!currentQuote.clientDetails && currentQuote.client) {
+                            currentQuote.clientDetails = getClientDetailsById(currentQuote.client);
+                        }
+                        if (!currentQuote.devices) currentQuote.devices = {};
+                        if (!currentQuote.services) currentQuote.services = [];
+                        
+                        displayQuote();
+                        return;
+                    } catch (parseError) {
+                        console.error('Error parsing stored quote:', parseError);
+                        localStorage.removeItem('current_quote');
+                    }
+                }
+
+                // Load demo quote
+                currentQuote = getDemoQuote(quoteId);
+                if (currentQuote) {
+                    displayQuote();
+                } else {
+                    BulltechApp.notifications.show('Nessun preventivo trovato. Verrai reindirizzato al wizard.', 'warning');
+                    setTimeout(() => window.location.href = '/new_quote.html', 2000);
+                }
+            } catch (error) {
+                console.error('Error loading quote data:', error);
+                BulltechApp.notifications.show('Errore durante il caricamento dei dati', 'error');
+                setTimeout(() => window.location.href = '/new_quote.html', 3000);
+            }
+        }
+
+        function getClientDetailsById(clientId) {
+            const clientData = {
+                '1': {
+                    company: 'TechCorp Solutions S.r.l.',
+                    contact: 'Mario Rossi',
+                    email: 'mario.rossi@techcorp.com',
+                    phone: '+39 02 1234567',
+                    address: 'Via Milano, 456\n20135 Milano, Italy'
+                },
+                '2': {
+                    company: 'DataFlow Inc. S.r.l.',
+                    contact: 'Luigi Bianchi',
+                    email: 'luigi.bianchi@dataflow.com',
+                    phone: '+39 02 2345678',
+                    address: 'Via Roma, 123\n20121 Milano, Italy'
+                },
+                '3': {
+                    company: 'CloudTech Ltd',
+                    contact: 'Anna Verdi',
+                    email: 'anna.verdi@cloudtech.com',
+                    phone: '+39 02 3456789',
+                    address: 'Via Venezia, 789\n20131 Milano, Italy'
+                },
+                '4': {
+                    company: 'NetSecure Pro S.r.l.',
+                    contact: 'Giuseppe Neri',
+                    email: 'giuseppe.neri@netsecure.com',
+                    phone: '+39 02 4567890',
+                    address: 'Via Torino, 456\n20124 Milano, Italy'
+                },
+                '5': {
+                    company: 'InfoSystems Plus S.r.l.',
+                    contact: 'Maria Gialli',
+                    email: 'maria.gialli@infosystems.com',
+                    phone: '+39 02 5678901',
+                    address: 'Via Napoli, 321\n20129 Milano, Italy'
+                }
+            };
+
+            return clientData[clientId] || {
+                company: 'Cliente Personalizzato',
+                contact: 'Contatto Cliente',
+                email: 'cliente@example.com',
+                phone: '+39 000 000000',
+                address: 'Indirizzo Cliente\n00000 Città, Italy'
+            };
+        }
+
+        function getDemoQuote(quoteId) {
+            // Demo quote data
+            const demoQuotes = {
+                'Q240001': {
+                    id: 'Q240001',
+                    client: 'TechCorp Solutions',
+                    clientDetails: {
+                        company: 'TechCorp Solutions S.r.l.',
+                        contact: 'Mario Rossi',
+                        email: 'mario.rossi@techcorp.com',
+                        phone: '+39 02 1234567',
+                        address: 'Via Milano, 456\n20135 Milano, Italy'
+                    },
+                    contract: 'professional',
+                    devices: { desktop: 15, laptop: 8, server: 2 },
+                    services: ['firewall', 'backup'],
+                    hourPackage: '25',
+                    notes: 'Client requires 24/7 monitoring with priority support.',
+                    created_at: '2024-08-26',
+                    status: 'pending'
+                }
+            };
+
+            return demoQuotes[quoteId] || {
+                id: 'Q000000',
+                client: 'Demo Client',
+                clientDetails: {
+                    company: 'Demo Company S.r.l.',
+                    contact: 'Demo Contact',
+                    email: 'demo@example.com',
+                    phone: '+39 000 000000',
+                    address: 'Via Demo, 123\n00000 Demo City, Italy'
+                },
+                contract: 'basic',
+                devices: { desktop: 10 },
+                services: [],
+                hourPackage: null,
+                notes: '',
+                created_at: new Date().toISOString().split('T')[0],
+                status: 'draft'
+            };
+        }
+
+        function setupEventListeners() {
+            document.getElementById('editQuote')?.addEventListener('click', editQuote);
+            document.getElementById('sendQuote')?.addEventListener('click', openSendQuoteModal);
+            document.getElementById('downloadPDF')?.addEventListener('click', downloadPDF);
+        }
+
+        function displayQuote() {
+            // Quote number and date
+            document.getElementById('quoteNumber').textContent = '#' + currentQuote.id;
+            document.getElementById('quoteDate').textContent = formatDate(currentQuote.created_at);
+            
+            const validUntil = new Date(currentQuote.created_at);
+            validUntil.setDate(validUntil.getDate() + 30);
+            document.getElementById('quoteValidUntil').textContent = formatDate(validUntil.toISOString().split('T')[0]);
+
+            // Client details
+            const clientDetails = currentQuote.clientDetails;
+            document.getElementById('clientDetails').innerHTML = `
+                <strong>${clientDetails.company}</strong><br>
+                ${clientDetails.contact}<br>
+                ${clientDetails.email}<br>
+                ${clientDetails.phone}<br>
+                ${clientDetails.address.replace('\n', '<br>')}
+            `;
+
+            // Contract summary
+            displayContractSummary();
+
+            // MSP services table
+            displayMspServices();
+
+            // Additional services
+            displayAdditionalServices();
+
+            // Hour package
+            displayHourPackage();
+
+            // Calculate and display totals
+            calculateTotals();
+
+            // Show notes if any
+            if (currentQuote.notes && currentQuote.notes.trim()) {
+                document.getElementById('quoteNotes').textContent = currentQuote.notes;
+                document.getElementById('quoteNotesSection').style.display = 'block';
+            }
+
+            // Set recipient email for send modal
+            document.getElementById('recipientEmail').value = clientDetails.email;
+
+            // Show status actions if pending
+            if (currentQuote.status === 'pending') {
+                document.getElementById('statusActions').style.display = 'block';
+            }
+        }
+
+        function displayContractSummary() {
+            const contractDetails = {
+                'basic': {
+                    name: 'Pacchetto MSP Basic',
+                    description: 'Monitoraggio remoto, antivirus base, supporto email, report mensili',
+                    price: 25
+                },
+                'professional': {
+                    name: 'Pacchetto MSP Professional',
+                    description: 'Tutte le funzionalità Basic più sicurezza avanzata, supporto telefonico, gestione patch, monitoraggio backup',
+                    price: 45
+                },
+                'enterprise': {
+                    name: 'Pacchetto MSP Enterprise',
+                    description: 'Tutte le funzionalità Professional più supporto 24/7, supporto on-site, report compliance, risposta prioritaria',
+                    price: 75
+                }
+            };
+
+            const contract = contractDetails[currentQuote.contract] || contractDetails['basic'];
+            
+            document.getElementById('contractSummary').innerHTML = `
+                <strong>${contract.name}</strong> - €${contract.price} per dispositivo al mese<br>
+                <small>${contract.description}</small>
+            `;
+        }
+
+        function displayMspServices() {
+            const contractPrices = {
+                'basic': 25,
+                'professional': 45,
+                'enterprise': 75
+            };
+
+            const contractNames = {
+                'basic': 'MSP Basic',
+                'professional': 'MSP Professional',
+                'enterprise': 'MSP Enterprise'
+            };
+
+            const deviceTypes = {
+                'desktop': 'Computer Desktop',
+                'laptop': 'Laptop',
+                'server': 'Server',
+                'mobile': 'Dispositivi Mobili',
+                'network': 'Apparecchiature di Rete',
+                'printer': 'Stampanti'
+            };
+
+            const pricePerDevice = contractPrices[currentQuote.contract] || 25;
+            const contractName = contractNames[currentQuote.contract] || 'MSP Basic';
+
+            let totalDevices = 0;
+            let rows = '';
+
+            Object.entries(currentQuote.devices || {}).forEach(([deviceType, count]) => {
+                if (count > 0) {
+                    const deviceName = deviceTypes[deviceType] || deviceType;
+                    const total = count * pricePerDevice;
+                    totalDevices += count;
+
+                    rows += `
+                        <tr>
+                            <td>${contractName} - ${deviceName}</td>
+                            <td>${count}</td>
+                            <td>€${pricePerDevice.toFixed(2)}/mese</td>
+                            <td>€${total.toFixed(2)}/mese</td>
+                        </tr>
+                    `;
+                }
+            });
+
+            document.getElementById('mspServicesTable').innerHTML = rows;
+        }
+
+        function displayAdditionalServices() {
+            const serviceDetails = {
+                'firewall': { name: 'Gestione Firewall', description: 'Configurazione e monitoraggio regole firewall', price: 150 },
+                'backup': { name: 'Soluzioni Backup', description: 'Backup automatizzato e recovery', price: 200 },
+                'security-training': { name: 'Formazione Sicurezza', description: 'Educazione cybersecurity per dipendenti', price: 300 },
+                'cloud-migration': { name: 'Migrazione Cloud', description: 'Migrazione verso piattaforme cloud', price: 500 },
+                'network-optimization': { name: 'Ottimizzazione Rete', description: 'Monitoraggio e tuning delle prestazioni', price: 250 },
+                'compliance': { name: 'Gestione Compliance', description: 'Supporto conformità GDPR, ISO', price: 400 }
+            };
+
+            const services = currentQuote.services || [];
+
+            if (services.length > 0) {
+                let rows = '';
+                services.forEach(serviceKey => {
+                    const service = serviceDetails[serviceKey];
+                    if (service) {
+                        rows += `
+                            <tr>
+                                <td><strong>${service.name}</strong></td>
+                                <td>${service.description}</td>
+                                <td>€${service.price.toFixed(2)}/mese</td>
+                            </tr>
+                        `;
+                    }
+                });
+
+                document.getElementById('additionalServicesTable').innerHTML = rows;
+                document.getElementById('additionalServicesSection').style.display = 'block';
+            }
+        }
+
+        function displayHourPackage() {
+            if (currentQuote.hourPackage) {
+                const hourPackageDetails = {
+                    '10': { hours: 10, price: 750, hourlyRate: 75 },
+                    '25': { hours: 25, price: 1750, hourlyRate: 70 },
+                    '50': { hours: 50, price: 3250, hourlyRate: 65 },
+                    '100': { hours: 100, price: 6000, hourlyRate: 60 }
+                };
+
+                const packageInfo = hourPackageDetails[currentQuote.hourPackage];
+                if (packageInfo) {
+                    document.getElementById('hourPackageDetails').innerHTML = `
+                        <strong>Pacchetto Supporto ${packageInfo.hours} Ore</strong><br>
+                        Ore di supporto prepagate a €${packageInfo.hourlyRate}/ora (Tariffa standard: €85/ora)<br>
+                        <strong>Costo una tantum: €${packageInfo.price.toFixed(2)}</strong>
+                    `;
+                    document.getElementById('hourPackageSection').style.display = 'block';
+                }
+            }
+        }
+
+        function calculateTotals() {
+            const contractPrices = {
+                'basic': 25,
+                'professional': 45,
+                'enterprise': 75
+            };
+
+            const servicePrices = {
+                'firewall': 150,
+                'backup': 200,
+                'security-training': 300,
+                'cloud-migration': 500,
+                'network-optimization': 250,
+                'compliance': 400
+            };
+
+            const hourPackagePrices = {
+                '10': 750,
+                '25': 1750,
+                '50': 3250,
+                '100': 6000
+            };
+
+            // Calculate MSP services total
+            const pricePerDevice = contractPrices[currentQuote.contract] || 25;
+            const totalDevices = Object.values(currentQuote.devices || {}).reduce((sum, count) => sum + count, 0);
+            const mspTotal = totalDevices * pricePerDevice;
+
+            // Calculate additional services total
+            const servicesTotal = (currentQuote.services || []).reduce((sum, service) => {
+                return sum + (servicePrices[service] || 0);
+            }, 0);
+
+            // Hour package (one-time)
+            const hourPackageTotal = currentQuote.hourPackage ? (hourPackagePrices[currentQuote.hourPackage] || 0) : 0;
+
+            // Monthly and annual totals
+            const monthlyTotal = mspTotal + servicesTotal;
+            const annualTotal = monthlyTotal * 12 + hourPackageTotal;
+
+            // Update main display
+            document.getElementById('monthlyMspTotal').textContent = formatCurrency(mspTotal);
+            document.getElementById('monthlyServicesTotal').textContent = formatCurrency(servicesTotal);
+            document.getElementById('hourPackageTotal').textContent = formatCurrency(hourPackageTotal);
+            document.getElementById('grandMonthlyTotal').textContent = formatCurrency(monthlyTotal);
+            document.getElementById('grandAnnualTotal').textContent = formatCurrency(annualTotal);
+
+            // Update summary cards
+            document.getElementById('summaryMonthlyValue').textContent = formatCurrency(monthlyTotal);
+            document.getElementById('summaryAnnualValue').textContent = formatCurrency(annualTotal);
+            document.getElementById('summaryDeviceCount').textContent = totalDevices;
+            
+            // Update quote status
+            updateQuoteStatus();
+        }
+
+        function editQuote() {
+            // Save current changes before going back to wizard
+            RealTimeEditor.saveChangesToServer().then(() => {
+                // Store current quote data for wizard
+                localStorage.setItem('current_quote', JSON.stringify(currentQuote));
+                window.location.href = '/new_quote.html';
+            });
+        }
+
+        // Setup event listeners for new buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            // Save changes button
+            const saveChangesBtn = document.getElementById('saveChanges');
+            const saveStatus = document.getElementById('saveStatus');
+
+            if (saveChangesBtn) {
+                saveChangesBtn.addEventListener('click', async () => {
+                    try {
+                        saveChangesBtn.disabled = true;
+                        saveStatus.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+                        await RealTimeEditor.saveChangesToServer();
+                        BulltechApp.notifications.show('Modifiche salvate con successo', 'success');
+
+                        saveStatus.innerHTML = '<i class="fas fa-check text-success"></i>';
+                        setTimeout(() => {
+                            saveStatus.innerHTML = '';
+                        }, 2000);
+
+                    } catch (error) {
+                        BulltechApp.notifications.show('Errore durante il salvataggio', 'error');
+                        saveStatus.innerHTML = '<i class="fas fa-exclamation-triangle text-danger"></i>';
+                    } finally {
+                        saveChangesBtn.disabled = false;
+                    }
+                });
+            }
+
+            // Convert to quote button
+            const convertBtn = document.getElementById('convertToQuote');
+            if (convertBtn) {
+                convertBtn.addEventListener('click', async () => {
+                    if (confirm('Sei sicuro di voler convertire questo draft in un preventivo ufficiale?')) {
+                        try {
+                            const response = await BulltechApp.api.post('/quote_draft.php?action=convert', {
+                                draft_id: RealTimeEditor.draftId
+                            });
+
+                            if (response.success) {
+                                BulltechApp.notifications.show('Draft convertito in preventivo con successo!', 'success');
+                                setTimeout(() => {
+                                    window.location.href = `/quote-preview.html?id=${response.data.id}`;
+                                }, 1500);
+                            } else {
+                                BulltechApp.notifications.show('Errore durante la conversione', 'error');
+                            }
+                        } catch (error) {
+                            BulltechApp.notifications.show('Errore durante la conversione', 'error');
+                        }
+                    }
+                });
+            }
+        });
+
+        function openSendQuoteModal() {
+            document.getElementById('sendQuoteModal').classList.add('active');
+        }
+
+        function sendQuoteEmail() {
+            const recipientEmail = document.getElementById('recipientEmail').value;
+            const subject = document.getElementById('emailSubject').value;
+            const message = document.getElementById('emailMessage').value;
+            const attachPDF = document.getElementById('attachPDF').checked;
+
+            if (!recipientEmail || !subject || !message) {
+                BulltechApp.notifications.show('Compilare tutti i campi obbligatori', 'error');
+                return;
+            }
+
+            // Simulate sending email
+            BulltechApp.notifications.show('Invio email preventivo in corso...', 'info');
+            
+            setTimeout(() => {
+                BulltechApp.notifications.show(`Preventivo inviato con successo a ${recipientEmail}!`, 'success');
+                document.getElementById('sendQuoteModal').classList.remove('active');
+                
+                // Update quote status to sent (demo)
+                currentQuote.status = 'sent';
+                localStorage.setItem('current_quote', JSON.stringify(currentQuote));
+                updateQuoteStatus();
+            }, 2000);
+        }
+
+        async function downloadPDF() {
+            if (!currentQuote || !currentQuote.id) {
+                BulltechApp.notifications.show('Nessun preventivo selezionato', 'error');
+                return;
+            }
+
+            try {
+                BulltechApp.notifications.show('Generazione PDF in corso...', 'info');
+
+                // Usa generazione PDF lato client con html2pdf.js
+                const element = document.getElementById('quoteDocument');
+                const filename = 'preventivo_' + currentQuote.id + '.pdf';
+
+                // Configurazione html2pdf
+                const options = {
+                    margin: [15, 15, 15, 15], // Margini: top, right, bottom, left
+                    filename: filename,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: {
+                        scale: 2,
+                        letterRendering: true,
+                        useCORS: true
+                    },
+                    jsPDF: {
+                        unit: 'mm',
+                        format: 'a4',
+                        orientation: 'portrait'
+                    }
+                };
+
+                // Rimuovi elementi non necessari per il PDF
+                const noPrintElements = element.querySelectorAll('.no-print');
+                noPrintElements.forEach(el => el.style.display = 'none');
+
+                // Genera PDF
+                await html2pdf().set(options).from(element).save();
+
+                // Ripristina elementi nascosti
+                noPrintElements.forEach(el => el.style.display = '');
+
+                BulltechApp.notifications.show('PDF generato con successo!', 'success');
+
+            } catch (error) {
+                BulltechApp.notifications.show('Errore durante la generazione del PDF', 'error');
+                console.error('PDF generation error:', error);
+
+                // Fallback: usa l'API server per generazione PDF
+                try {
+                    const filename = 'preventivo_' + currentQuote.id + '.pdf';
+                    await BulltechApp.pdf.downloadPDF(currentQuote.id, filename);
+                } catch (fallbackError) {
+                    BulltechApp.notifications.show('Anche il metodo alternativo di generazione PDF ha fallito', 'error');
+                    console.error('Fallback PDF error:', fallbackError);
+                }
+            }
+        }
+
+        function updateQuoteStatus() {
+            const statusBadge = document.getElementById('quoteStatusBadge');
+            const statusText = document.getElementById('statusText');
+            const validDaysElement = document.getElementById('summaryValidDays');
+            
+            // Calculate days remaining
+            const validUntil = new Date(currentQuote.created_at);
+            validUntil.setDate(validUntil.getDate() + 30);
+            const today = new Date();
+            const daysRemaining = Math.ceil((validUntil - today) / (1000 * 60 * 60 * 24));
+            
+            validDaysElement.textContent = Math.max(0, daysRemaining);
+            
+            // Update status badge
+            statusBadge.className = 'quote-status';
+            
+            switch (currentQuote.status) {
+                case 'draft':
+                    statusBadge.classList.add('status-draft');
+                    statusText.innerHTML = '<i class="fas fa-file-alt"></i> Bozza';
+                    break;
+                case 'sent':
+                    statusBadge.classList.add('status-sent');
+                    statusText.innerHTML = '<i class="fas fa-paper-plane"></i> Inviato';
+                    break;
+                case 'approved':
+                    statusBadge.classList.add('status-approved');
+                    statusText.innerHTML = '<i class="fas fa-check-circle"></i> Approvato';
+                    break;
+                case 'pending':
+                    statusBadge.classList.add('status-pending');
+                    statusText.innerHTML = '<i class="fas fa-clock"></i> In Attesa';
+                    break;
+                default:
+                    statusBadge.classList.add('status-draft');
+                    statusText.innerHTML = '<i class="fas fa-file-alt"></i> Bozza';
+            }
+        }
+
+        function approveQuote() {
+            if (confirm('Sei sicuro di voler approvare questo preventivo?')) {
+                currentQuote.status = 'approved';
+                localStorage.setItem('current_quote', JSON.stringify(currentQuote));
+                BulltechApp.notifications.show('Preventivo approvato con successo!', 'success');
+                document.getElementById('statusActions').style.display = 'none';
+                updateQuoteStatus();
+            }
+        }
+
+        function requestChanges() {
+            const changes = prompt('Specificare le modifiche richieste:');
+            if (changes) {
+                currentQuote.status = 'changes_requested';
+                currentQuote.change_notes = changes;
+                localStorage.setItem('current_quote', JSON.stringify(currentQuote));
+                BulltechApp.notifications.show('Richiesta modifiche inviata!', 'success');
+                document.getElementById('statusActions').style.display = 'none';
+                updateQuoteStatus();
+            }
+        }
+
+        function rejectQuote() {
+            const reason = prompt('Specificare il motivo del rifiuto:');
+            if (reason && confirm('Sei sicuro di voler rifiutare questo preventivo?')) {
+                currentQuote.status = 'rejected';
+                currentQuote.rejection_reason = reason;
+                localStorage.setItem('current_quote', JSON.stringify(currentQuote));
+                BulltechApp.notifications.show('Preventivo rifiutato', 'warning');
+                document.getElementById('statusActions').style.display = 'none';
+                updateQuoteStatus();
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('it-IT', {
+                style: 'currency',
+                currency: 'EUR'
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('it-IT');
+        }
+
+        // Performance optimization cache
+        const DataCache = {
+            cache: new Map(),
+            ttl: 300000, // 5 minuti
+
+            set(key, data) {
+                this.cache.set(key, {
+                    data: data,
+                    timestamp: Date.now()
+                });
+            },
+
+            get(key) {
+                const item = this.cache.get(key);
+                if (!item) return null;
+
+                if (Date.now() - item.timestamp > this.ttl) {
+                    this.cache.delete(key);
+                    return null;
+                }
+
+                return item.data;
+            },
+
+            clear() {
+                this.cache.clear();
+            }
+        };
+
+        // Real-time editing functionality
+         const RealTimeEditor = {
+             quoteData: null,
+             draftId: null,
+             autoSaveInterval: null,
+             syncInterval: null,
+             lastModified: null,
+             isDirty: false,
+
+             init() {
+                 this.setupDeviceQuantityControls();
+                 this.setupServiceControls();
+                 this.setupNotesEditor();
+                 this.setupHourPackageControls();
+                 this.initAutoSave();
+                 this.initSyncSystem();
+                 this.setupKeyboardShortcuts();
+             },
+
+             setupKeyboardShortcuts() {
+                 // Ctrl+S per salvare manualmente
+                 document.addEventListener('keydown', (e) => {
+                     if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                         e.preventDefault();
+                         if (this.isDirty) {
+                             this.saveChangesToServer();
+                             BulltechApp.notifications.show('Modifiche salvate manualmente', 'success');
+                         }
+                     }
+                 });
+             },
+
+            initAutoSave() {
+                // Auto-save ogni 30 secondi se ci sono cambiamenti
+                this.autoSaveInterval = setInterval(() => {
+                    if (this.isDirty && currentQuote) {
+                        this.saveChangesToServer();
+                    }
+                }, 30000);
+
+                // Salva automaticamente quando la pagina sta per essere chiusa
+                window.addEventListener('beforeunload', () => {
+                    if (this.isDirty) {
+                        this.saveChangesToServer();
+                    }
+                });
+            },
+
+            initSyncSystem() {
+                // Sincronizza dal server ogni 60 secondi
+                this.syncInterval = setInterval(() => {
+                    this.syncFromServer();
+                }, 60000);
+
+                // Inizializza la sincronizzazione
+                this.syncFromServer();
+            },
+
+            setupDeviceQuantityControls() {
+                // Add quantity controls to device rows
+                const deviceRows = document.querySelectorAll('#mspServicesTable tr');
+                deviceRows.forEach((row, index) => {
+                    if (index === 0) return; // Skip header row
+
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length >= 4) {
+                        const deviceCell = cells[0];
+                        const quantityCell = cells[1];
+                        const currentQuantity = parseInt(quantityCell.textContent) || 0;
+
+                        // Add controls to quantity cell
+                        quantityCell.innerHTML = `
+                            <div class="quantity-controls">
+                                <button class="quantity-btn" onclick="RealTimeEditor.changeDeviceQuantity(${index-1}, -1)">-</button>
+                                <input type="number" class="quantity-input" value="${currentQuantity}" min="0" onchange="RealTimeEditor.updateDeviceQuantity(${index-1}, this.value)">
+                                <button class="quantity-btn" onclick="RealTimeEditor.changeDeviceQuantity(${index-1}, 1)">+</button>
+                            </div>
+                        `;
+                    }
+                });
+            },
+
+            setupServiceControls() {
+                // Setup add service button
+                const addServiceBtn = document.getElementById('addServiceBtn');
+                if (addServiceBtn) {
+                    addServiceBtn.addEventListener('click', () => this.showAddServiceModal());
+                }
+
+                // Add remove buttons to existing services
+                const serviceRows = document.querySelectorAll('#additionalServicesTable tr');
+                serviceRows.forEach((row, index) => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length >= 3) {
+                        const actionsCell = document.createElement('td');
+                        actionsCell.innerHTML = `
+                            <button class="btn btn-danger btn-sm" onclick="RealTimeEditor.removeService('${cells[0].textContent}')">
+                                <i class="fas fa-trash"></i> Rimuovi
+                            </button>
+                        `;
+                        row.appendChild(actionsCell);
+                    }
+                });
+            },
+
+            setupNotesEditor() {
+                const notesEditor = document.getElementById('quoteNotesEditor');
+                const saveBtn = document.getElementById('saveNotesBtn');
+
+                if (notesEditor && saveBtn) {
+                    // Load existing notes
+                    if (currentQuote && currentQuote.notes) {
+                        notesEditor.value = currentQuote.notes;
+                    }
+
+                    saveBtn.addEventListener('click', () => this.saveNotes());
+                }
+            },
+
+            setupHourPackageControls() {
+                // Add controls for hour package if exists
+                const hourPackageSection = document.getElementById('hourPackageSection');
+                if (hourPackageSection && hourPackageSection.style.display !== 'none') {
+                    const controlsDiv = document.createElement('div');
+                    controlsDiv.className = 'text-center mt-3';
+                    controlsDiv.innerHTML = `
+                        <button id="modifyHourPackageBtn" class="btn btn-outline">
+                            <i class="fas fa-clock"></i> Modifica Pacchetto Ore
+                        </button>
+                        <button id="removeHourPackageBtn" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Rimuovi Pacchetto Ore
+                        </button>
+                    `;
+
+                    hourPackageSection.appendChild(controlsDiv);
+
+                    // Setup event listeners
+                    document.getElementById('modifyHourPackageBtn').addEventListener('click', () => this.showHourPackageModal());
+                    document.getElementById('removeHourPackageBtn').addEventListener('click', () => this.removeHourPackage());
+                }
+            },
+
+            changeDeviceQuantity(deviceIndex, delta) {
+                const quantityInput = document.querySelectorAll('.quantity-input')[deviceIndex];
+                if (quantityInput) {
+                    const newValue = Math.max(0, parseInt(quantityInput.value) + delta);
+                    quantityInput.value = newValue;
+                    this.updateDeviceQuantity(deviceIndex, newValue);
+                }
+            },
+
+            async updateDeviceQuantity(deviceIndex, newQuantity) {
+                // Update local data
+                const devices = Object.keys(currentQuote.devices || {});
+                const deviceKey = devices[deviceIndex];
+
+                if (deviceKey) {
+                    currentQuote.devices[deviceKey] = parseInt(newQuantity);
+                    this.markDirty();
+
+                    // Update totals
+                    await this.updateTotals();
+
+                    BulltechApp.notifications.show('Quantità dispositivo aggiornata', 'success');
+                }
+            },
+
+            async removeService(serviceName) {
+                if (confirm(`Sei sicuro di voler rimuovere il servizio "${serviceName}"?`)) {
+                    // Remove from current quote services
+                    if (currentQuote.services) {
+                        const serviceIndex = currentQuote.services.findIndex(s => s === serviceName.toLowerCase().replace(/\s+/g, '_'));
+                        if (serviceIndex > -1) {
+                            currentQuote.services.splice(serviceIndex, 1);
+                            this.markDirty();
+                        }
+                    }
+
+                    // Update display
+                    await this.updateTotals();
+
+                    // Reload the page to update the view
+                    location.reload();
+                }
+            },
+
+            async saveNotes() {
+                const notesEditor = document.getElementById('quoteNotesEditor');
+                if (notesEditor) {
+                    currentQuote.notes = notesEditor.value;
+                    this.markDirty();
+
+                    BulltechApp.notifications.show('Note salvate localmente', 'info');
+                }
+            },
+
+            showAddServiceModal() {
+                // Create modal for adding services
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay active';
+                modal.innerHTML = `
+                    <div class="modal">
+                        <div class="modal-header">
+                            <h2>Aggiungi Servizio Aggiuntivo</h2>
+                            <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>Servizio:</label>
+                                <select id="serviceSelect" class="form-input">
+                                    <option value="firewall">Gestione Firewall</option>
+                                    <option value="backup">Soluzioni Backup</option>
+                                    <option value="security-training">Formazione Sicurezza</option>
+                                    <option value="cloud-migration">Migrazione Cloud</option>
+                                    <option value="network-optimization">Ottimizzazione Rete</option>
+                                    <option value="compliance">Gestione Compliance</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">Annulla</button>
+                            <button class="btn btn-primary" onclick="RealTimeEditor.addService()">Aggiungi</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            },
+
+            async addService() {
+                const serviceSelect = document.getElementById('serviceSelect');
+                if (serviceSelect && serviceSelect.value) {
+                    if (!currentQuote.services) currentQuote.services = [];
+                    currentQuote.services.push(serviceSelect.value);
+
+                    await this.saveChangesToServer();
+
+                    // Close modal and reload
+                    document.querySelector('.modal-overlay').remove();
+                    location.reload();
+                }
+            },
+
+            showHourPackageModal() {
+                // Modal for modifying hour package
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay active';
+                modal.innerHTML = `
+                    <div class="modal">
+                        <div class="modal-header">
+                            <h2>Modifica Pacchetto Ore</h2>
+                            <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>Pacchetto:</label>
+                                <select id="hourPackageSelect" class="form-input">
+                                    <option value="10">10 Ore</option>
+                                    <option value="25">25 Ore</option>
+                                    <option value="50">50 Ore</option>
+                                    <option value="100">100 Ore</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">Annulla</button>
+                            <button class="btn btn-primary" onclick="RealTimeEditor.updateHourPackage()">Aggiorna</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            },
+
+            async updateHourPackage() {
+                const packageSelect = document.getElementById('hourPackageSelect');
+                if (packageSelect && packageSelect.value) {
+                    currentQuote.hourPackage = packageSelect.value;
+
+                    await this.saveChangesToServer();
+
+                    // Close modal and reload
+                    document.querySelector('.modal-overlay').remove();
+                    location.reload();
+                }
+            },
+
+            async removeHourPackage() {
+                if (confirm('Sei sicuro di voler rimuovere il pacchetto ore?')) {
+                    currentQuote.hourPackage = null;
+
+                    await this.saveChangesToServer();
+                    location.reload();
+                }
+            },
+
+            async updateTotals() {
+                // Recalculate totals based on current data
+                const contractPrices = {
+                    'basic': 25,
+                    'professional': 45,
+                    'enterprise': 75
+                };
+
+                const servicePrices = {
+                    'firewall': 150,
+                    'backup': 200,
+                    'security-training': 300,
+                    'cloud-migration': 500,
+                    'network-optimization': 250,
+                    'compliance': 400
+                };
+
+                const hourPackagePrices = {
+                    '10': 750,
+                    '25': 1750,
+                    '50': 3250,
+                    '100': 6000
+                };
+
+                // Calculate MSP services total
+                const pricePerDevice = contractPrices[currentQuote.contract] || 25;
+                const totalDevices = Object.values(currentQuote.devices || {}).reduce((sum, count) => sum + count, 0);
+                const mspTotal = totalDevices * pricePerDevice;
+
+                // Calculate additional services total
+                const servicesTotal = (currentQuote.services || []).reduce((sum, service) => {
+                    return sum + (servicePrices[service] || 0);
+                }, 0);
+
+                // Hour package (one-time)
+                const hourPackageTotal = currentQuote.hourPackage ? (hourPackagePrices[currentQuote.hourPackage] || 0) : 0;
+
+                // Monthly and annual totals
+                const monthlyTotal = mspTotal + servicesTotal;
+                const annualTotal = monthlyTotal * 12 + hourPackageTotal;
+
+                // Update display
+                document.getElementById('monthlyMspTotal').textContent = formatCurrency(mspTotal);
+                document.getElementById('monthlyServicesTotal').textContent = formatCurrency(servicesTotal);
+                document.getElementById('hourPackageTotal').textContent = formatCurrency(hourPackageTotal);
+                document.getElementById('grandMonthlyTotal').textContent = formatCurrency(monthlyTotal);
+                document.getElementById('grandAnnualTotal').textContent = formatCurrency(annualTotal);
+
+                // Update summary cards
+                document.getElementById('summaryMonthlyValue').textContent = formatCurrency(monthlyTotal);
+                document.getElementById('summaryAnnualValue').textContent = formatCurrency(annualTotal);
+                document.getElementById('summaryDeviceCount').textContent = totalDevices;
+            },
+
+            markDirty() {
+                this.isDirty = true;
+            },
+
+            markClean() {
+                this.isDirty = false;
+            },
+
+            async saveChangesToServer() {
+                if (!currentQuote) return;
+
+                try {
+                    let response;
+
+                    if (this.draftId) {
+                        // Aggiorna draft esistente
+                        response = await BulltechApp.api.post(`/quote_draft.php?action=auto_save`, {
+                            draft_id: this.draftId,
+                            client_id: currentQuote.client_id,
+                            contract_id: currentQuote.contract_id,
+                            devices: currentQuote.devices,
+                            services: currentQuote.services,
+                            hour_package: currentQuote.hourPackage,
+                            notes: currentQuote.notes
+                        });
+                    } else {
+                        // Crea nuovo draft
+                        response = await BulltechApp.api.post(`/quote_draft.php?action=auto_save`, {
+                            client_id: currentQuote.client_id,
+                            contract_id: currentQuote.contract_id,
+                            devices: currentQuote.devices,
+                            services: currentQuote.services,
+                            hour_package: currentQuote.hourPackage,
+                            notes: currentQuote.notes
+                        });
+
+                        if (response.success && response.draft_id) {
+                            this.draftId = response.draft_id;
+                        }
+                    }
+
+                    if (response.success) {
+                        this.lastModified = response.last_modified;
+                        this.markClean();
+                        console.log('Changes saved to server');
+                    } else {
+                        console.error('Failed to save changes:', response.error);
+                    }
+                } catch (error) {
+                    console.error('Error saving to server:', error);
+                }
+            },
+
+            async syncFromServer() {
+                if (!this.draftId) return;
+
+                try {
+                    const response = await BulltechApp.api.get(`/quote_draft.php?draft_id=${this.draftId}`);
+
+                    if (response.success && response.data) {
+                        const serverData = response.data;
+                        const serverLastModified = new Date(serverData.last_modified);
+
+                        // Controlla se i dati sul server sono più recenti
+                        if (!this.lastModified || serverLastModified > this.lastModified) {
+                            // Rileva conflitti
+                            if (this.isDirty) {
+                                BulltechApp.notifications.show('I dati sono stati modificati su un altro dispositivo. Ricarica la pagina per vedere le modifiche.', 'warning');
+                                return;
+                            }
+
+                            // Aggiorna dati locali
+                            currentQuote.client_id = serverData.client_id;
+                            currentQuote.contract_id = serverData.contract_id;
+                            currentQuote.devices = serverData.devices || [];
+                            currentQuote.services = serverData.services || [];
+                            currentQuote.hourPackage = serverData.hour_package;
+                            currentQuote.notes = serverData.notes;
+
+                            // Ricarica l'interfaccia
+                            displayQuote();
+
+                            this.lastModified = serverLastModified;
+                            BulltechApp.notifications.show('Dati sincronizzati dal server', 'info');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error syncing from server:', error);
+                }
+            },
+
+            cleanup() {
+                if (this.autoSaveInterval) {
+                    clearInterval(this.autoSaveInterval);
+                }
+                if (this.syncInterval) {
+                    clearInterval(this.syncInterval);
+                }
+            }
+        };
+
+        // Initialize real-time editor when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            RealTimeEditor.init();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulltech MSP Quote System - Demo Gratuito</title>
+    <meta name="description" content="Sistema dimostrativo per preventivi MSP - Mostra funzionalità complete di gestione preventivi servizi IT professionali">
+    <meta name="keywords" content="MSP, preventivi, servizi IT, gestione dispositivi, sicurezza informatica">
+    <meta name="author" content="Bulltech">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Bulltech MSP Quote System - Demo">
+    <meta property="og:description" content="Sistema dimostrativo per preventivi MSP con funzionalità complete">
+    <meta property="og:type" content="website"></search>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+</head>
+<body data-page="login">
+    <div class="main">
+        <div class="container-sm">
+            <div class="text-center mb-4">
+                <h1 class="logo" style="font-size: 2.5rem; margin-bottom: 0.5rem;">Bulltech</h1>
+                <p style="color: var(--text-secondary); font-size: 1.125rem;">MSP Quote System</p>
+            </div>
+
+            <div class="card" style="max-width: 400px; margin: 0 auto;">
+                <div class="card-header text-center">
+                    <h2 class="card-title">Accedi</h2>
+                    <p style="margin: 0; color: var(--text-secondary);">Inserisci le tue credenziali per accedere al tuo account</p>
+                </div>
+
+                <div class="card-body">
+                    <form id="loginForm" data-validate="true">
+                        <div class="form-group">
+                            <label for="email" class="form-label">Indirizzo Email</label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                name="email" 
+                                class="form-input" 
+                                placeholder="Inserisci la tua email"
+                                required
+                                autocomplete="email"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password" class="form-label">Password</label>
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                class="form-input" 
+                                placeholder="Inserisci la tua password"
+                                required
+                                autocomplete="current-password"
+                                minlength="6"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-check">
+                                <input 
+                                    type="checkbox" 
+                                    id="rememberMe" 
+                                    name="remember_me" 
+                                    class="form-check-input"
+                                >
+                                <label for="rememberMe" class="form-check-label">Ricordami</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+                            Accedi
+                        </button>
+
+                        <div class="text-center">
+                            <a href="#" class="text-decoration-none" style="color: var(--primary-blue); font-size: 0.875rem;">
+                                Hai dimenticato la password?
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card-footer text-center">
+                    <p style="margin: 0; color: var(--text-secondary); font-size: 0.875rem;">
+                        Non hai un account? 
+                        <a href="#" style="color: var(--primary-blue); text-decoration: none;">Contatta l'Amministratore</a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <p style="color: var(--text-secondary); font-size: 0.875rem;">
+                    &copy; 2024 Bulltech. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="loadingModal" class="modal-overlay">
+        <div class="modal" style="max-width: 300px;">
+            <div class="modal-body text-center">
+                <div class="spinner" style="width: 2rem; height: 2rem; margin: 0 auto 1rem;"></div>
+                <p>Accesso in corso...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo Credentials (Remove in production) -->
+    <div class="card" style="max-width: 400px; margin: 2rem auto; background-color: #f8f9fa;">
+        <div class="card-header">
+            <h3 class="card-title" style="font-size: 1rem;">Credenziali Demo</h3>
+        </div>
+        <div class="card-body" style="padding: 1rem;">
+            <p style="margin-bottom: 0.5rem; font-size: 0.875rem;"><strong>Admin:</strong> admin@bulltech.it / admin123</p>
+            <p style="margin-bottom: 0.5rem; font-size: 0.875rem;"><strong>Alt:</strong> admin / admin123</p>
+            <p style="margin: 0; font-size: 0.875rem;"><strong>Nota:</strong> Usa username o email</p>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Login page specific functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const rememberMeInput = document.getElementById('rememberMe');
+
+            // Handle form submission
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const email = emailInput.value.trim();
+                const password = passwordInput.value;
+                const rememberMe = rememberMeInput.checked;
+
+                // Validate form
+                if (!email || !password) {
+                    BulltechApp.notifications.show('Please fill in all required fields', 'error');
+                    return;
+                }
+
+                // Attempt login
+                await BulltechApp.auth.login(email, password, rememberMe);
+            });
+
+            // Demo credential buttons functionality
+            const demoCredentials = [
+                { email: 'admin@bulltech.it', password: 'admin123' },
+                { email: 'admin', password: 'admin123' }
+            ];
+
+            // Add click handlers for demo credentials
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.card-body p')) {
+                    const credentialText = e.target.closest('p').textContent;
+                    const matches = credentialText.match(/(\S+@\S+\.\S+)\s*\/\s*(\S+)/);
+                    
+                    if (matches) {
+                        emailInput.value = matches[1];
+                        passwordInput.value = matches[2];
+                        BulltechApp.notifications.show('Demo credentials filled in', 'info', 2000);
+                    }
+                }
+            });
+
+            // Check if user is already authenticated
+            if (BulltechApp.auth.isAuthenticated()) {
+                window.location.href = 'quotes.html';
+            }
+
+            // Focus on email input
+            emailInput.focus();
+
+            // Add real-time validation
+            emailInput.addEventListener('blur', function() {
+                BulltechApp.validation.validateField(this);
+            });
+
+            passwordInput.addEventListener('blur', function() {
+                BulltechApp.validation.validateField(this);
+            });
+        });
+
+        // Using real API authentication
+    </script>
+</body>
+</html>
