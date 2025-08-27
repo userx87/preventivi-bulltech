@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  msp-preventivi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      - ./database:/var/www/html/database
+      - ./logs:/var/www/html/logs
+      - ./config:/var/www/html/config
+    environment:
+      - APACHE_DOCUMENT_ROOT=/var/www/html
+      - PHP_INI_MEMORY_LIMIT=512M
+      - PHP_INI_UPLOAD_MAX_FILESIZE=20M
+      - PHP_INI_POST_MAX_SIZE=20M
+      - PHP_INI_MAX_EXECUTION_TIME=300
+      - DEBUG_MODE=false
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    networks:
+      - msp-prod-network
+
+  backup-service:
+    image: alpine:latest
+    command: sh -c "while true; do sleep 86400; cp /data/msp_bulltech.db /backup/msp_bulltech_$(date +%Y%m%d_%H%M%S).db; done"
+    volumes:
+      - ./database:/data
+      - ./backups:/backup
+    networks:
+      - msp-prod-network
+    profiles:
+      - backup
+
+networks:
+  msp-prod-network:
+    driver: bridge
+
+volumes:
+  database-prod:
+    driver: local
+  logs-prod:
+    driver: local

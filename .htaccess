@@ -1,0 +1,41 @@
+Options -Indexes
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+</IfModule>
+
+# Rate Limiting (requires mod_ratelimit)
+<IfModule mod_ratelimit.c>
+    SetOutputFilter RATE_LIMIT
+    SetEnv rate-limit 100
+
+    # Rate limiting for login attempts
+    <LocationMatch "login">
+        SetEnv rate-limit 5
+    </LocationMatch>
+
+    # Rate limiting for API endpoints
+    <LocationMatch "api">
+        SetEnv rate-limit 50
+    </LocationMatch>
+</IfModule>
+
+# Alternative rate limiting using mod_evasive (if available)
+<IfModule mod_evasive24.c>
+    DOSHashTableSize 100
+    DOSPageCount 3
+    DOSPageInterval 1
+    DOSSiteCount 50
+    DOSSiteInterval 1
+    DOSBlockingPeriod 600
+</IfModule>
+
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
