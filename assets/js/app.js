@@ -63,12 +63,23 @@ const BulltechApp = {
     this.initSelectComponents();
   },
 
-  // Load user data
+  // Load user data - Demo mode for GitHub Pages
   async loadUserData() {
     try {
-      const response = await this.api.get('/user/profile');
-      if (response.success) {
-        this.updateUserInterface(response.data);
+      // Load from localStorage instead of API
+      const userData = localStorage.getItem('user_data');
+      if (userData) {
+        const parsedData = JSON.parse(userData);
+        this.updateUserInterface(parsedData);
+      } else {
+        // Create default demo user data
+        const defaultUserData = {
+          name: 'Demo User',
+          email: 'demo@bulltech.com',
+          role: 'demo_user'
+        };
+        localStorage.setItem('user_data', JSON.stringify(defaultUserData));
+        this.updateUserInterface(defaultUserData);
       }
     } catch (error) {
       console.error('Failed to load user data:', error);
@@ -91,72 +102,91 @@ const BulltechApp = {
 
 // Authentication Module
 BulltechApp.auth = {
-  // Login function
+  // Login function - Demo mode for GitHub Pages
   async login(email, password, rememberMe = false) {
     try {
       this.showLoader();
-      
-      // Direct fetch for auth endpoint (not under /api)
-      const response = await fetch('/auth/login.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          login: email === 'admin@bulltech.it' ? 'admin' : email, // Convert known email to username
-          password,
-          remember_me: rememberMe
-        })
-      });
-      
-      const result = await response.json();
 
-      if (result.success) {
-        localStorage.setItem('auth_token', result.token);
+      // Demo authentication - accept any credentials
+      if (email && password && password.length >= 6) {
+        // Generate demo token
+        const demoToken = 'demo_token_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        const userData = {
+          name: email.includes('@') ? email.split('@')[0] : email,
+          email: email,
+          role: 'demo_user',
+          login_time: new Date().toISOString()
+        };
+
+        // Store authentication data
+        localStorage.setItem('auth_token', demoToken);
+        localStorage.setItem('user_data', JSON.stringify(userData));
+        if (rememberMe) {
+          localStorage.setItem('remember_login', 'true');
+        }
+
         this.showSuccess('Login successful! Redirecting...');
-        
+
         setTimeout(() => {
-          window.location.href = '/dashboard.html';
+          window.location.href = 'quotes.html';
         }, 1000);
       } else {
-        this.showError(result.message || 'Login failed');
+        this.showError('Please enter valid credentials (password must be at least 6 characters)');
       }
     } catch (error) {
-      this.showError('Network error. Please try again.');
+      this.showError('Login error. Please try again.');
       console.error('Login error:', error);
     } finally {
       this.hideLoader();
     }
   },
 
-  // Logout function
+  // Logout function - Demo mode for GitHub Pages
   async logout() {
     try {
-      await BulltechApp.api.post('/auth/logout');
+      // Demo logout - just clear local storage
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('user_data');
+      localStorage.removeItem('remember_login');
+
+      // Clear any quote data
+      localStorage.removeItem('current_quote');
+      localStorage.removeItem('quote_wizard_data');
+
+      this.showSuccess('Logged out successfully');
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
-      localStorage.removeItem('auth_token');
-      window.location.href = '/index.html';
+      // Redirect to login page
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 500);
     }
   },
 
   // Check if user is authenticated
   isAuthenticated() {
     const token = localStorage.getItem('auth_token');
-    const isDemoMode = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    
-    // Allow demo mode for testing
+
+    // For GitHub Pages and localhost, enable demo mode
+    const isDemoMode = window.location.hostname === 'localhost' ||
+                      window.location.hostname === '127.0.0.1' ||
+                      window.location.hostname.includes('github.io') ||
+                      window.location.hostname.includes('github.com');
+
+    // Allow demo mode for testing - create demo token if none exists
     if (isDemoMode && !token) {
       // Set up demo auth
       localStorage.setItem('auth_token', 'demo_token_' + Date.now());
       localStorage.setItem('user_data', JSON.stringify({
         name: 'Demo User',
-        email: 'demo@bulltech.com'
+        email: 'demo@bulltech.com',
+        role: 'demo_user',
+        login_time: new Date().toISOString()
       }));
       return true;
     }
-    
+
     return !!token;
   },
 
@@ -623,15 +653,28 @@ BulltechApp.quoteWizard = {
         hour_package_id: this.data.hourPackage ? parseInt(this.data.hourPackage) : 0
       };
 
-      // Call points calculator API
-      const response = await BulltechApp.api.post('/points_calculator.php', calculationData);
-      
-      if (response.success) {
-        this.displayCalculationResults(response.calculation);
-      } else {
-        console.error('Calculation error:', response.error);
-        BulltechApp.notifications.show('Error calculating pricing', 'error');
-      }
+      // Demo calculation - simulate points calculator
+      const demoResponse = {
+        success: true,
+        calculation: {
+          devices: {
+            total_points: Math.floor(Math.random() * 100) + 50,
+            extra_points_cost: Math.floor(Math.random() * 5000) + 1000
+          },
+          services: {
+            total: Math.floor(Math.random() * 3000) + 500
+          },
+          contract: {
+            base_price: 15000
+          },
+          summary: {
+            monthly_total: Math.floor(Math.random() * 20000) + 10000,
+            annual_total: Math.floor(Math.random() * 200000) + 100000
+          }
+        }
+      };
+
+      this.displayCalculationResults(demoResponse.calculation);
     } catch (error) {
       console.error('Pricing calculation error:', error);
     }
@@ -923,14 +966,18 @@ BulltechApp.dashboard = {
     this.setupRefreshButton();
   },
 
-  // Load statistics
+  // Load statistics - Demo mode for GitHub Pages
   async loadStatistics() {
     try {
-      const response = await BulltechApp.api.get('/dashboard/statistics');
-      
-      if (response.success) {
-        this.updateStatistics(response.data);
-      }
+      // Generate demo statistics
+      const demoStats = {
+        totalQuotes: Math.floor(Math.random() * 50) + 10,
+        monthlyRevenue: Math.floor(Math.random() * 50000) + 10000,
+        activeClients: Math.floor(Math.random() * 20) + 5,
+        pendingQuotes: Math.floor(Math.random() * 10) + 1
+      };
+
+      this.updateStatistics(demoStats);
     } catch (error) {
       console.error('Failed to load statistics:', error);
     }
@@ -954,14 +1001,38 @@ BulltechApp.dashboard = {
     });
   },
 
-  // Load recent quotes
+  // Load recent quotes - Demo mode for GitHub Pages
   async loadRecentQuotes() {
     try {
-      const response = await BulltechApp.api.get('/dashboard/recent-quotes');
-      
-      if (response.success) {
-        this.updateRecentQuotes(response.data);
-      }
+      // Generate demo recent quotes
+      const demoQuotes = [
+        {
+          client_name: 'TechCorp Solutions',
+          created_at: new Date(Date.now() - 86400000 * 2).toLocaleDateString('it-IT'),
+          total: 25000,
+          status: 'approved'
+        },
+        {
+          client_name: 'DataFlow Inc.',
+          created_at: new Date(Date.now() - 86400000 * 5).toLocaleDateString('it-IT'),
+          total: 18000,
+          status: 'pending'
+        },
+        {
+          client_name: 'CloudTech Ltd',
+          created_at: new Date(Date.now() - 86400000 * 7).toLocaleDateString('it-IT'),
+          total: 32000,
+          status: 'approved'
+        },
+        {
+          client_name: 'NetSecure Pro',
+          created_at: new Date(Date.now() - 86400000 * 10).toLocaleDateString('it-IT'),
+          total: 15000,
+          status: 'pending'
+        }
+      ];
+
+      this.updateRecentQuotes(demoQuotes);
     } catch (error) {
       console.error('Failed to load recent quotes:', error);
     }

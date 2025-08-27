@@ -691,7 +691,7 @@
             <!-- Action Buttons -->
             <div class="d-flex justify-between align-center mb-4 no-print" id="actionButtons">
                 <div>
-                    <a href="/quotes.html" class="btn btn-outline">← Torna ai Preventivi</a>
+                    <a href="quotes.html" class="btn btn-outline">← Torna ai Preventivi</a>
                 </div>
                 <div class="d-flex gap-2">
                     <button id="editQuote" class="btn btn-outline">Modifica nel Wizard</button>
@@ -1173,8 +1173,7 @@ Team Bulltech</textarea>
                 if (currentQuote) {
                     displayQuote();
                 } else {
-                    BulltechApp.notifications.show('Nessun preventivo trovato. Verrai reindirizzato al wizard.', 'warning');
-                    setTimeout(() => window.location.href = '/new_quote.html', 2000);
+                    BulltechApp.notifications.show('Nessun preventivo trovato. Questa è una demo.', 'warning');
                 }
             } catch (error) {
                 console.error('Error loading quote data:', error);
@@ -1518,7 +1517,7 @@ Team Bulltech</textarea>
             RealTimeEditor.saveChangesToServer().then(() => {
                 // Store current quote data for wizard
                 localStorage.setItem('current_quote', JSON.stringify(currentQuote));
-                window.location.href = '/new_quote.html';
+                BulltechApp.notifications.show('Nuovo preventivo - Funzionalità demo', 'info');
             });
         }
 
@@ -1563,9 +1562,6 @@ Team Bulltech</textarea>
 
                             if (response.success) {
                                 BulltechApp.notifications.show('Draft convertito in preventivo con successo!', 'success');
-                                setTimeout(() => {
-                                    window.location.href = `/quote-preview.html?id=${response.data.id}`;
-                                }, 1500);
                             } else {
                                 BulltechApp.notifications.show('Errore durante la conversione', 'error');
                             }
